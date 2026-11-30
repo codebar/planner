@@ -73,6 +73,7 @@ RSpec.describe 'Event listing caching' do
     let!(:event) { Fabricate(:event) }
     let!(:sponsor) { Fabricate(:sponsor) }
     let!(:extra_sponsor) { Fabricate(:sponsor) }
+    let!(:organiser) { Fabricate(:member) }
 
     before { Fabricate(:sponsorship, event:, sponsor:) }
 
@@ -143,6 +144,12 @@ RSpec.describe 'Event listing caching' do
       expect_fresh_response_after do
         Fabricate(:workshop_sponsor, workshop:, sponsor: extra_sponsor, host: false, updated_at: 1.second.from_now)
       end
+    end
+
+    # add_role stamps the new row with the current time, so step a second ahead
+    # like the examples above do with updated_at.
+    it 'serves a fresh 200 after a new organiser permission' do
+      expect_fresh_response_after { travel(1.second) { organiser.add_role(:organiser, event) } }
     end
   end
 

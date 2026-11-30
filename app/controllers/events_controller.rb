@@ -4,6 +4,8 @@ class EventsController < ApplicationController
   before_action :require_login, only: %i[student coach]
 
   # Every table a listing card reads; keep in step with EventCardComponent#fragment_cache_key.
+  # A second organiser on a resource writes only members_permissions, which has no
+  # updated_at, so that change does not rotate the key.
   LISTING_TABLES = %w[workshops meetings events members chapters sponsors sponsorships
                       workshop_sponsors permissions].freeze
   LATEST_MODEL_UPDATED_SQL = "SELECT MAX(latest) FROM (#{LISTING_TABLES.map do |table|
