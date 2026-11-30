@@ -42,6 +42,21 @@ RSpec.feature 'managing workshop attendances' do
         # The unclicked row should still exist with its original ID, proving targeted replacement
         expect(page).to have_css("##{second_row_id}")
       end
+
+      context 'when the working groups board is disabled' do
+        let(:workshop) { Fabricate(:virtual_workshop, chapter:, date_and_time: Time.zone.now - 1.day) }
+
+        scenario 'keeps both rows when two verify clicks are in flight', :js do
+          Fabricate(:workshop_invitation, workshop:, attending: true)
+
+          visit admin_workshop_path(workshop)
+
+          # Click both links in one tick so both requests are in flight together.
+          page.execute_script("document.querySelectorAll('.verify_attendance').forEach(function(link) { link.click(); })")
+
+          expect(page).to have_css('.fa-check-square', count: 2, wait: 5)
+        end
+      end
     end
 
     scenario 'can remove a member from the attendee list' do
