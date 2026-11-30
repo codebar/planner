@@ -202,6 +202,20 @@ RSpec.describe Admin::InvitationsController do
     end
   end
 
+  context 'when the organiser is not authorised for the workshop' do
+    before do
+      login Fabricate(:chapter_organiser)
+      request.env['HTTP_REFERER'] = '/admin/member/3'
+    end
+
+    it 'replies 403 to the XHR instead of redirecting' do
+      put :update, params: { workshop_id: workshop.id, id: invitation.token, attending: 'true' }, xhr: true
+
+      expect(response).to have_http_status(:forbidden)
+      expect(invitation.reload.attending).to be_nil
+    end
+  end
+
   context 'when recording activity' do
     before do
       admin.add_role(:organiser, workshop.chapter)

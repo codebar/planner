@@ -69,7 +69,11 @@ $(document).ready(function() {
     }
   });
 
-  $(document).on("ajax:error", "#invitations [data-remote]", function() {
-    showInvitationError('Could not update attendance. Please try again.');
+  $(document).on("ajax:error", "#invitations [data-remote]", function(e) {
+    var status = e.detail[2] && e.detail[2].status;
+    var message = 'Could not update attendance. Please try again.';
+    if (status === 401) message = 'Your session has expired. Please reload the page and sign in again.';
+    if (status === 403) message = 'You do not have permission to update attendance.';
+    showInvitationError(message);
   });
 });
