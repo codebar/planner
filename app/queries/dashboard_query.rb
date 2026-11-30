@@ -1,6 +1,7 @@
 class DashboardQuery
   DEFAULT_UPCOMING_EVENTS = 5
   MAX_WORKSHOP_QUERY = 10
+  MAX_DASHBOARD_CARDS = 10
 
   def self.upcoming_events
     workshops = upcoming_workshops
@@ -21,10 +22,15 @@ class DashboardQuery
     limited_events.group_by(&:date)
   end
 
+  # Accepted invitations are the member's own bookings, so they are listed even
+  # when they alone exceed the card limit, which is then met from the other cards.
   def self.upcoming_events_for_user(member)
-    all_events(chapter_workshops_for(member) + accepted_workshops_for(member))
-      .sort_by(&:date_and_time)
-      .group_by(&:date)
+    # A member can hold accepted invitations in two roles for one workshop.
+    accepted = accepted_workshops_for(member).uniq
+    others = all_events(chapter_workshops_for(member) + accepted).sort_by(&:date_and_time) - accepted
+    room = [MAX_DASHBOARD_CARDS - accepted.size, 0].max
+
+    (others.first(room) + accepted).sort_by(&:date_and_time).group_by(&:date)
   end
 
   def self.total_upcoming_events_count
@@ -63,11 +69,14 @@ class DashboardQuery
   end
   private_class_method :upcoming_workshops
 
+  # Workshop.upcoming orders by date_and_time ascending, so the limit keeps the
+  # workshops that start soonest, which are the ones the card limit can show.
   def self.chapter_workshops_for(member)
     Workshop.upcoming
             .eager_load(:chapter, :sponsors, :organisers)
             .preload(WORKSHOP_CARD_PRELOADS)
             .where(chapter: member.chapters)
+            .limit(MAX_DASHBOARD_CARDS)
             .to_a
   end
   private_class_method :chapter_workshops_for
