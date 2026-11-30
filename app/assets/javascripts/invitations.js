@@ -1,4 +1,7 @@
 $(document).ready(function() {
+  var CONTAINER_ACTION_SELECTOR = '.waiting_list, .waiting_list_remove, .cancel_attendance';
+  var latestContainerRequest = 0;
+
   function disposeTooltips(root) {
     if (!root || !window.bootstrap || !window.bootstrap.Tooltip) return;
     root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function(el) {
@@ -38,17 +41,26 @@ $(document).ready(function() {
     container.prepend(alert);
   }
 
+  $(document).on("ajax:beforeSend", "#invitations [data-remote]", function(e) {
+    var $link = $(e.currentTarget);
+    if ($link.is(CONTAINER_ACTION_SELECTOR)) {
+      $link.data('requestVersion', ++latestContainerRequest);
+    }
+  });
+
   $(document).on("ajax:success", "#invitations [data-remote]", function(e) {
     var xhr = e.detail[2];
     var $link = $(e.currentTarget);
 
     if ($link.hasClass('verify_attendance')) {
-      var $row = $link.closest('.row.attendee');
-      var rowId = $row.attr('id');
-      disposeTooltips($row[0]);
-      $row.replaceWith(xhr.responseText);
+      var row = $link.closest('.row.attendee')[0];
+      if (!row || !row.isConnected) return;
+      var rowId = row.id;
+      disposeTooltips(row);
+      $(row).replaceWith(xhr.responseText);
       initTooltips(document.getElementById(rowId));
-    } else if ($link.is('.waiting_list, .waiting_list_remove, .cancel_attendance')) {
+    } else if ($link.is(CONTAINER_ACTION_SELECTOR)) {
+      if ($link.data('requestVersion') !== latestContainerRequest) return;
       var container = document.querySelector('[data-invitation-management]');
       if (!container) return;
       disposeTooltips(container);
