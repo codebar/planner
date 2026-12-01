@@ -38,9 +38,8 @@ class WorkshopCalendar
 
       e.location = I18n.t('workshop.virtual.calendar.location')
       e.description = I18n.t('workshop.virtual.calendar.description',
-                             slack_channel: workshop.slack_channel,
-                             slack_channel_link: workshop.slack_channel_link,
-                             discord_invitation: I18n.t('social_media_links.discord_invitation'))
+                       slack_channel: workshop.slack_channel,
+                       slack_channel_link: workshop.slack_channel_link)
       e.description << I18n.t('workshop.calendar.description', invitation_link: invitation_url)
     end
   end
