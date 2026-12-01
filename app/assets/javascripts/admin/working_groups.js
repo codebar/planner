@@ -85,10 +85,21 @@
     if (badges[1]) badges[1].textContent = counts.checked_in_coaches + ' coaches have been signed in';
   }
 
+  function disposeTooltips(root) {
+    if (!root || !window.bootstrap || !window.bootstrap.Tooltip) return;
+    root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+      var instance = window.bootstrap.Tooltip.getInstance(el);
+      if (instance) instance.dispose();
+    });
+  }
+
   function replaceInvitationsHtml(html) {
     var container = document.querySelector('[data-invitation-management]');
     if (!container || !html) return;
+    var feedback = Array.from(container.querySelectorAll('[data-invitation-management-feedback]'));
+    disposeTooltips(container);
     container.innerHTML = html;
+    feedback.forEach(function (el) { container.prepend(el); });
     initTooltips(container);
   }
 

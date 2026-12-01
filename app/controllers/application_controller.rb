@@ -115,11 +115,19 @@ class ApplicationController < ActionController::Base
   end
 
   def authenticate_admin!
-    redirect_to root_path, notice: "You can't be here" unless logged_in? && current_user.is_admin?
+    deny_access unless logged_in? && current_user.is_admin?
   end
 
   def authenticate_admin_or_organiser!
-    redirect_to root_path, notice: "You can't be here" unless manager?
+    deny_access unless manager?
+  end
+
+  # An XHR must not follow the redirect to the HTML homepage: the browser
+  # lands on a 200 page and rails-ujs reports it as a successful action.
+  def deny_access
+    return head(logged_in? ? :forbidden : :unauthorized) if request.xhr?
+
+    redirect_to root_path, notice: "You can't be here"
   end
 
   def manager?
@@ -159,6 +167,8 @@ class ApplicationController < ActionController::Base
   end
 
   def user_not_authorized
+    return head :forbidden if request.xhr?
+
     redirect_to(user_path, notice: 'You are not authorized to perform this action.')
   end
 
