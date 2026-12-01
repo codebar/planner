@@ -904,7 +904,6 @@ en:
         required: "must be set"
   social_media_links:
     slack_html: https://slack.codebar.io
-    discord_invitation: https://discord.gg/Eru89Rk
   support_us_component:
     title: "Donate"
     description: "Your support helps create free, inclusive spaces where people can build skills, find community and take their next step in tech."
