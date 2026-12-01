@@ -790,7 +790,6 @@ en:
         details:
           title: Virtual workshop details
           slack: Slack channel
-          discord: codebar Discord
           more_html: "Have a look at the <em>Running a virtual codebar workshop</em> guide for information on how to run a virtual workshop. If you don't know where to find that, ask in the %{slack_channel} Slack channel."
     messages:
       meeting:
