@@ -144,7 +144,7 @@ en:
           1. Join the workshop's Slack channel: #%{slack_channel} (%{slack_channel_link})\n
           Not in codebar's Slack? Request an invitation: https://slack.codebar.io\n
           \n
-         2. We now use Zoom for our virtual workshops. The organisers will share the Zoom meeting link in the workshop's Slack channel.\n
+         2. We now use Zoom for our virtual workshops. The organisers will share the Zoom meeting link in the workshop's Slack channel and via emails\n
           \n
           Requirements\n
           ---------------\n
@@ -158,7 +158,7 @@ en:
           begins_title: When the workshop begins
           line_1_html: "Sign up to the codebar Slack %{slack_link}"
           line_2_html: "Join %{channel}"
-          line_3_html: "We now use Zoom for our virtual workshops. The organisers will share the meeting link in the workshop's Slack channel."
+          line_3_html: "We now use Zoom for our virtual workshops. The organisers will share the meeting link in the workshop's Slack channel and via emails"
           line_4_html: "Please ensure you can access Zoom and share your screen before the workshop."
           line_5: "Check in with the organisers in the Slack channel and"
           line_6: "Follow the posted instructions"
