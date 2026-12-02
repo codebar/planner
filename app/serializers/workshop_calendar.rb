@@ -25,7 +25,7 @@ class WorkshopCalendar
 
   def setup_event
     calendar.event do |e|
-      configure(e, host_name: workshop.host.name)
+      configure(e, host_name: workshop.host&.name || 'TBA')
 
       e.location = address(workshop)
       e.description = I18n.t('workshop.calendar.description', invitation_link: invitation_url)
@@ -39,8 +39,7 @@ class WorkshopCalendar
       e.location = I18n.t('workshop.virtual.calendar.location')
       e.description = I18n.t('workshop.virtual.calendar.description',
                              slack_channel: workshop.slack_channel,
-                             slack_channel_link: workshop.slack_channel_link,
-                             discord_invitation: I18n.t('social_media_links.discord_invitation'))
+                             slack_channel_link: workshop.slack_channel_link)
       e.description << I18n.t('workshop.calendar.description', invitation_link: invitation_url)
     end
   end
@@ -55,7 +54,7 @@ class WorkshopCalendar
   end
 
   def address(workshop)
-    AddressPresenter.new(workshop.host.address).to_s
+    workshop.host&.address ? AddressPresenter.new(workshop.host.address).to_s : 'TBA'
   end
 
   def start_and_end_time(event)

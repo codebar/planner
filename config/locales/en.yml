@@ -144,11 +144,11 @@ en:
           1. Join the workshop's Slack channel: #%{slack_channel} (%{slack_channel_link})\n
           Not in codebar's Slack? Request an invitation: https://slack.codebar.io\n
           \n
-          2. Accept the invitation to our discord %{discord_invitation} - this software will enable you to collaborate with a student/coach by screen sharing.\n
+         2. We now use Zoom for our virtual workshops. The organisers will share the Zoom meeting link in the workshop's Slack channel and via emails\n
           \n
           Requirements\n
           ---------------\n
-          Download the discord Desktop app: https://discord.com/download\n
+         Please ensure you can access Zoom and share your screen before the workshop.\n
           \n
           ---------------\n"
       invitation:
@@ -158,8 +158,8 @@ en:
           begins_title: When the workshop begins
           line_1_html: "Sign up to the codebar Slack %{slack_link}"
           line_2_html: "Join %{channel}"
-          line_3_html: "Accept the invitation and join our %{discord} server"
-          line_4_html: "Install the discord Desktop app: %{discord_app}"
+          line_3_html: "We now use Zoom for our virtual workshops. The organisers will share the meeting link in the workshop's Slack channel and via emails"
+          line_4_html: "Please ensure you can access Zoom and share your screen before the workshop."
           line_5: "Check in with the organisers in the Slack channel and"
           line_6: "Follow the posted instructions"
     invitation:
@@ -766,6 +766,8 @@ en:
     members:
       activity:
         for: "for %{subject}"
+    event:
+      not_invitable: "The event is not invitable"
     workshop:
       manage_rsvps:
         text: "RSVP Students and Coaches to the workshop. The attendance confirmation email will be triggered and they will be removed from the waiting list."
@@ -788,7 +790,6 @@ en:
         details:
           title: Virtual workshop details
           slack: Slack channel
-          discord: codebar Discord
           more_html: "Have a look at the <em>Running a virtual codebar workshop</em> guide for information on how to run a virtual workshop. If you don't know where to find that, ask in the %{slack_channel} Slack channel."
     messages:
       meeting:
@@ -903,7 +904,6 @@ en:
         required: "must be set"
   social_media_links:
     slack_html: https://slack.codebar.io
-    discord_invitation: https://discord.gg/Eru89Rk
   support_us_component:
     title: "Donate"
     description: "Your support helps create free, inclusive spaces where people can build skills, find community and take their next step in tech."

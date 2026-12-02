@@ -1,6 +1,8 @@
 require 'rails_helper'
 
 RSpec.describe EventCardComponent do
+  include Rails.application.routes.url_helpers
+
   let(:chapter) { Fabricate(:chapter, active: true) }
 
   context 'with a workshop' do
@@ -20,9 +22,9 @@ RSpec.describe EventCardComponent do
       expect(page).to have_no_text('Manage')
     end
 
-    it 'renders chapter badge' do
+    it 'renders chapter badge linking to the chapter path' do
       render_inline(described_class.new(event_card: presenter))
-      expect(page).to have_link(chapter.name)
+      expect(page).to have_link(chapter.name, href: chapter_path(chapter.slug))
     end
   end
 
@@ -63,6 +65,156 @@ RSpec.describe EventCardComponent do
       event.sponsors << sponsor
       render_inline(described_class.new(event_card: presenter))
       expect(page).to have_css(%(img[alt="#{sponsor.name}"]))
+    end
+  end
+
+  context 'with caching on' do
+    let(:fragment_store) { CountingCacheStore.new }
+
+    around do |example|
+      old_perform_caching = ActionController::Base.perform_caching
+      old_cache_store = ActionController::Base.cache_store
+
+      ActionController::Base.perform_caching = true
+      ActionController::Base.cache_store = fragment_store
+
+      example.run
+    ensure
+      ActionController::Base.perform_caching = old_perform_caching
+      ActionController::Base.cache_store = old_cache_store
+    end
+
+    def render_card(record)
+      render_inline(described_class.new(event_card: EventPresenter.decorate(record.reload))).to_html
+    end
+
+    # None of these records touch the event row when they change, so a key on
+    # the event alone kept serving the old fragment until the event itself was
+    # edited. Each example pins that the event's own key did not move.
+    it 'busts the fragment when the host is renamed without touching the workshop' do
+      workshop = Fabricate(:workshop, chapter:)
+      before = workshop.reload.cache_key_with_version
+      expect(render_card(workshop)).to include(workshop.host.name)
+
+      workshop.host.update!(name: 'Renamed Host')
+
+      expect(workshop.reload.cache_key_with_version).to eq(before)
+      expect(render_card(workshop)).to include('Renamed Host')
+    end
+
+    it 'busts the fragment when a sponsor is renamed without touching the event' do
+      event = Fabricate(:event)
+      sponsor = Fabricate(:sponsor)
+      event.sponsors << sponsor
+      before = event.reload.cache_key_with_version
+      expect(render_card(event)).to include(%(alt="#{sponsor.name}"))
+
+      sponsor.update!(name: 'Renamed Sponsor')
+
+      expect(event.reload.cache_key_with_version).to eq(before)
+      expect(render_card(event)).to include('alt="Renamed Sponsor"')
+    end
+
+    it 'busts the fragment when a sponsor is removed without touching the event' do
+      event = Fabricate(:event)
+      sponsor = Fabricate(:sponsor)
+      event.sponsors << sponsor
+      before = event.reload.cache_key_with_version
+      expect(render_card(event)).to include(%(alt="#{sponsor.name}"))
+
+      event.sponsors.delete(sponsor)
+
+      expect(event.reload.cache_key_with_version).to eq(before)
+      expect(render_card(event)).not_to include(%(alt="#{sponsor.name}"))
+    end
+
+    it 'busts the fragment when the chapter is renamed without touching the workshop' do
+      workshop = Fabricate(:workshop, chapter:)
+      before = workshop.reload.cache_key_with_version
+      expect(render_card(workshop)).to include(chapter.name)
+
+      chapter.update!(name: 'Renamed Chapter')
+
+      expect(workshop.reload.cache_key_with_version).to eq(before)
+      expect(render_card(workshop)).to include('Renamed Chapter')
+    end
+
+    it 'busts the fragment when an organiser is added without touching the workshop' do
+      workshop = Fabricate(:workshop, chapter:)
+      before = workshop.reload.cache_key_with_version
+      render_card(workshop)
+
+      organiser = Fabricate(:member, name: 'Newly', surname: 'Added')
+      organiser.add_role(:organiser, workshop)
+
+      expect(workshop.reload.cache_key_with_version).to eq(before)
+      expect(render_card(workshop)).to include('Newly Added')
+    end
+
+    it 'busts the fragment when a chapter organiser is added to a workshop with none of its own' do
+      chapter_organiser = Fabricate(:member, name: 'Chapter', surname: 'Organiser')
+      chapter_organiser.add_role(:organiser, chapter)
+      workshop = Fabricate(:workshop, chapter:)
+      before = workshop.reload.cache_key_with_version
+      expect(render_card(workshop)).to include('Chapter Organiser')
+
+      added = Fabricate(:member, name: 'Added', surname: 'Organiser')
+      added.add_role(:organiser, chapter)
+
+      expect(workshop.reload.cache_key_with_version).to eq(before)
+      expect(render_card(workshop)).to include('Added Organiser')
+    end
+
+    it 'busts the fragment when a chapter organiser is removed and no workshop organiser remains' do
+      chapter_organiser = Fabricate(:member, name: 'Chapter', surname: 'Organiser')
+      chapter_organiser.add_role(:organiser, chapter)
+      workshop = Fabricate(:workshop, chapter:)
+      expect(render_card(workshop)).to include('Chapter Organiser')
+
+      chapter_organiser.remove_role(:organiser, chapter)
+
+      expect(render_card(workshop)).not_to include('Chapter Organiser')
+    end
+
+    it 'busts the fragment when the meeting venue is renamed without touching the meeting' do
+      meeting = Fabricate(:meeting)
+      before = meeting.reload.cache_key_with_version
+      expect(render_card(meeting)).to include(meeting.venue.name)
+
+      meeting.venue.update!(name: 'Renamed Venue')
+
+      expect(meeting.reload.cache_key_with_version).to eq(before)
+      expect(render_card(meeting)).to include('Renamed Venue')
+    end
+
+    it 'reuses the fragment while nothing rendered has changed' do
+      workshop = Fabricate(:workshop, chapter:)
+      render_card(workshop)
+      expect(fragment_store.writes).to be_positive
+
+      fragment_store.reset_counts!
+      render_card(workshop)
+
+      expect(fragment_store.hits).to be_positive
+      expect(fragment_store.writes).to be_zero
+    end
+
+    it 'keys an event on its sponsors regardless of the order the association returns them' do
+      event = Fabricate(:event)
+      first = Fabricate(:sponsor)
+      second = Fabricate(:sponsor)
+      event.sponsors << first << second
+
+      presenter = EventPresenter.decorate(event.reload)
+      allow(presenter).to receive(:sponsors).and_return([first, second])
+      render_inline(described_class.new(event_card: presenter)).to_html
+
+      allow(presenter).to receive(:sponsors).and_return([second, first])
+      fragment_store.reset_counts!
+      render_inline(described_class.new(event_card: presenter)).to_html
+
+      expect(fragment_store.hits).to be_positive
+      expect(fragment_store.writes).to be_zero
     end
   end
 
