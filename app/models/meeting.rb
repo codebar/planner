@@ -43,7 +43,25 @@ class Meeting < ApplicationRecord
     CSV.generate { |csv| attendees_array.each { |a| csv << a } }
   end
 
+  def eligible_organisers
+    @eligible_organisers ||= eligible_organisers_for(chapters)
+  end
+
+  def eligible_organisers_for(chapters)
+    ids = chapters.flat_map { |chapter| chapter.organisers.pluck(:id) }
+    ids |= organisers.pluck(:id) if persisted?
+    Member.where(id: ids).sort_alphabetically
+  end
+
+  def default_organisers
+    @default_organisers ||= Member.where(id: chapter_organiser_ids).sort_alphabetically
+  end
+
   private
+
+  def chapter_organiser_ids
+    chapters.flat_map { |chapter| chapter.organisers.pluck(:id) }
+  end
 
   def time_zone
     'London'
