@@ -448,6 +448,15 @@ RSpec.describe Admin::WorkshopsController do
       expect(workshop.organisers).not_to include(existing_organiser)
     end
 
+    it 'accepts a current organiser who does not organise the chapter' do
+      existing_organiser.add_role(:organiser, workshop)
+
+      update_workshop(organisers: [existing_organiser.id.to_s])
+
+      expect(response).to redirect_to(admin_workshop_path(workshop))
+      expect(workshop.reload.organisers).to include(existing_organiser)
+    end
+
     it 'clears organisers when the form submits only its blank sentinel' do
       chapter_organiser = Fabricate(:member)
       chapter_organiser.add_role(:organiser, workshop.chapter)

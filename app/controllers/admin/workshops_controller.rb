@@ -29,7 +29,7 @@ class Admin::WorkshopsController < Admin::ApplicationController
     @workshop.selected_host_id = host_id
     @workshop.created_by = current_user
     authorize(@workshop)
-    return if render_organiser_selection_error('new', default_to_chapter: true)
+    return if render_organiser_selection_error('new')
     return finish_creation if @workshop.save
 
     flash[:warning] = @workshop.errors.full_messages; render 'new'
@@ -225,7 +225,7 @@ class Admin::WorkshopsController < Admin::ApplicationController
   end
 
   def assign_organisers(organiser_ids)
-    WorkshopOrganiserAssigner.new(@workshop, organiser_ids).call
+    OrganiserAssigner.new(@workshop, organiser_ids).call
   end
 
   def finish_creation
@@ -237,7 +237,11 @@ class Admin::WorkshopsController < Admin::ApplicationController
   end
 
   def assign_organisers_or_default
-    WorkshopOrganiserAssigner.new(@workshop, organiser_ids, default_to_chapter: true).call
+    OrganiserAssigner.new(@workshop, organiser_ids, default_ids: default_organiser_ids).call
+  end
+
+  def default_organiser_ids
+    @workshop.default_organisers.pluck(:id)
   end
 
   def host_id
@@ -253,8 +257,8 @@ class Admin::WorkshopsController < Admin::ApplicationController
     assign_host(host_id)
   end
 
-  def render_organiser_selection_error(template, default_to_chapter: false)
-    error = WorkshopOrganiserAssigner.validation_error(@workshop, organiser_ids, default_to_chapter:)
+  def render_organiser_selection_error(template)
+    error = OrganiserAssigner.validation_error(@workshop, organiser_ids)
     return false unless error
 
     render_with_organiser_error(template, error)
