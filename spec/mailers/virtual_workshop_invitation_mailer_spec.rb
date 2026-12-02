@@ -58,7 +58,7 @@ RSpec.describe VirtualWorkshopInvitationMailer do
     expect(email.body.encoded).to match(workshop.chapter.email)
     expect(email.body.encoded).to match('How to join')
     expect(email.body.encoded).to match('Sign up to the codebar Slack')
-    expect(email.body.encoded).to match('Accept the invitation')
+    expect(email.body.encoded).to match('We now use Zoom')
   end
 
   it '#attending_reminder' do
@@ -70,7 +70,7 @@ RSpec.describe VirtualWorkshopInvitationMailer do
     expect(email.body.encoded).to match(workshop.chapter.email)
     expect(email.body.encoded).to match('How to join')
     expect(email.body.encoded).to match('Sign up to the codebar Slack')
-    expect(email.body.encoded).to match('Accept the invitation')
+    expect(email.body.encoded).to match('We now use Zoom')
   end
 
   it '#attending renders workshop description as HTML, not escaped' do

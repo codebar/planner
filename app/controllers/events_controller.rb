@@ -3,6 +3,16 @@ require 'services/ticket'
 class EventsController < ApplicationController
   before_action :require_login, only: %i[student coach]
 
+  # Every timestamped table a listing card reads; keep in step with EventCardComponent#fragment_cache_key.
+  # Adding a second organiser on a resource, or removing one while another still holds
+  # the role, writes only members_permissions, which has no updated_at, so those changes
+  # do not rotate the key.
+  LISTING_TABLES = %w[workshops meetings events members chapters sponsors sponsorships
+                      workshop_sponsors permissions].freeze
+  LATEST_MODEL_UPDATED_SQL = "SELECT MAX(latest) FROM (#{LISTING_TABLES.map do |table|
+    %(SELECT MAX(updated_at) AS latest FROM "#{table}")
+  end.join(' UNION ALL ')}) t".freeze
+
   def index
     redirect_to upcoming_events_path
   end
@@ -78,19 +88,11 @@ class EventsController < ApplicationController
   def past_page_cache_key(latest)
     # .to_f: a raw Time in a cache key is stringified with subsecond precision
     # that differs between the write and the read (see sitemaps/show.xml.builder).
-    [:events_past_page, I18n.locale, requested_page, latest.to_f]
+    [:events_past_page, :v2, I18n.locale, requested_page, latest.to_f]
   end
 
   def latest_model_updated
-    sql = <<~SQL.squish
-      SELECT MAX(latest) FROM (
-        SELECT MAX(updated_at) AS latest FROM "workshops"
-        UNION ALL SELECT MAX(updated_at) FROM "meetings"
-        UNION ALL SELECT MAX(updated_at) FROM "events"
-        UNION ALL SELECT MAX(updated_at) FROM "members"
-      ) t
-    SQL
-    ActiveRecord::Base.connection.select_value(sql)
+    ActiveRecord::Base.connection.select_value(LATEST_MODEL_UPDATED_SQL)
   end
 
   def find_invitation_and_redirect_to_event(role)
