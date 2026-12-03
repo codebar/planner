@@ -41,6 +41,9 @@ gem 'nokogiri'
 gem 'omniauth'
 gem 'omniauth-github'
 gem 'omniauth-rails_csrf_protection'
+# LOCKED: 2.1.0 starts blocking cross-origin redirects, which fixes
+# GHSA-h4fh-g8xf-8255 (refresh token leaked to an attacker host).
+gem 'oauth2', '>= 2.1.0'
 gem 'pg'
 gem 'premailer-rails'
 
