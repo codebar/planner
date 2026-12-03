@@ -138,7 +138,7 @@ gem 'rollbar'
 gem 'scout_apm'
 gem 'rqrcode'
 gem 'prawn'
-gem 'prawn-svg', '~> 0.40'
+gem 'prawn-svg', '~> 1.0'
 
 gem 'carrierwave-aws', '~> 1.6'
 
