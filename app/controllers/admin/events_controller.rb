@@ -8,9 +8,9 @@ class Admin::EventsController < Admin::ApplicationController
 
   def create
     @event = Event.new(event_params)
-    assign_organisers(organiser_ids)
+    return if render_organiser_selection_error('new')
 
-    if @event.save
+    if save_with_organisers(@event)
       redirect_to [:admin, @event], notice: 'Event successfully created.'
     else
       flash[:notice] = 'Make sure you fill in all mandatory fields!'
@@ -31,9 +31,10 @@ class Admin::EventsController < Admin::ApplicationController
   end
 
   def update
-    assign_organisers(organiser_ids)
+    @event.assign_attributes(event_params)
+    return if render_organiser_selection_error('edit')
 
-    if @event.update(event_params)
+    if save_with_organisers(@event)
       redirect_to [:admin, @event], notice: 'You have just updated the event'
     else
       render 'edit', notice: 'Error'
@@ -93,20 +94,27 @@ class Admin::EventsController < Admin::ApplicationController
     params[:event][:organisers]
   end
 
-  def grant_organiser_access(organiser_ids)
-    organiser_ids.each { |id| Member.find(id).add_role(:organiser, @event) }
-  end
-
-  def assign_organisers(organiser_ids)
-    organiser_ids.reject!(&:empty?)
-    grant_organiser_access(organiser_ids)
-    revoke_organiser_access(organiser_ids)
-  end
-
-  def revoke_organiser_access(organiser_ids)
-    (@event.organisers.pluck(:id).map(&:to_s) - organiser_ids).each do |id|
-      Member.find(id).revoke(:organiser, @event)
+  def save_with_organisers(record)
+    saved = false
+    Event.transaction do
+      saved = record.save
+      assign_organisers if saved
     end
+    saved
+  end
+
+  def assign_organisers
+    OrganiserAssigner.new(@event, organiser_ids).call
+  end
+
+  def render_organiser_selection_error(template)
+    error = OrganiserAssigner.validation_error(@event, organiser_ids)
+    return false unless error
+
+    @event.errors.add(:base, error)
+    flash.now[:warning] = @event.errors.full_messages
+    render template, status: :unprocessable_content
+    true
   end
 
   def find_event
