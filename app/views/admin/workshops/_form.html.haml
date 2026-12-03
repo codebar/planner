@@ -6,7 +6,7 @@
       = render partial: 'virtual_workshop_fields', locals: { f: f }
     - if @workshop.chapter
       .col-12.col-md-6
-        = f.input :organisers, collection: @workshop.chapter.organisers, value_method: :id, label_method: :full_name, selected: @workshop.chapter.organisers.pluck(:id), input_html: { multiple: true }
+        = f.input :organisers, collection: @workshop.eligible_organisers, value_method: :id, label_method: :full_name, selected: @workshop.default_organisers.ids, input_html: { multiple: true }
     .col-12
       = f.input :invitable, hint_html: { class: 'd-block ms-1' }
   .row
