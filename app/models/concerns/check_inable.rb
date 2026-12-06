@@ -16,6 +16,7 @@ module CheckInable
       @word_list ||= File.readlines(WORD_LIST_PATH)
                          .map(&:strip)
                          .reject { |line| line.empty? || line.start_with?('#') }
+                         .reject { |word| word.include?('-') }
                          .freeze
     end
   end
