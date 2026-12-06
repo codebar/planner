@@ -145,6 +145,10 @@ RSpec.describe DashboardQuery do
       end
     end
 
+    def create_dated_workshops(chapter:, starts_at:, count:)
+      Array.new(count) { |i| Fabricate(:workshop, chapter:, date_and_time: starts_at + i.days) }
+    end
+
     def load_user_events_and_count_host_queries(member:, host:)
       result = nil
       queries = count_queries do
@@ -165,6 +169,19 @@ RSpec.describe DashboardQuery do
       result = described_class.upcoming_events_for_user(member)
 
       expect(result.values.flatten).to include(workshop)
+    end
+
+    it 'groups cards by date and orders them by start time' do
+      chapter = Fabricate(:chapter)
+      member = Fabricate(:member, groups: [Fabricate(:students, chapter:)])
+      second_day = Fabricate(:workshop, chapter:, date_and_time: Time.zone.local(2030, 6, 10, 18, 30))
+      first_day_later = Fabricate(:workshop, chapter:, date_and_time: Time.zone.local(2030, 6, 3, 20, 0))
+      first_day = Fabricate(:workshop, chapter:, date_and_time: Time.zone.local(2030, 6, 3, 18, 30))
+
+      result = described_class.upcoming_events_for_user(member)
+
+      expect(result.keys).to eq([first_day.date, second_day.date])
+      expect(result.values.flatten).to eq([first_day, first_day_later, second_day])
     end
 
     it 'preloads workshop hosts for chapter workshops without growing query count' do
@@ -219,6 +236,140 @@ RSpec.describe DashboardQuery do
       member = Fabricate(:member)
 
       expect(described_class.upcoming_events_for_user(member)).to eq({})
+    end
+
+    it 'lists only the ten earliest chapter workshops when the chapters hold more' do
+      chapter = Fabricate(:chapter)
+      member = Fabricate(:member, groups: [Fabricate(:students, chapter:)])
+      workshops = create_dated_workshops(chapter:, starts_at: Time.zone.local(2030, 1, 1, 9), count: 25)
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards).to eq(workshops.first(10))
+    end
+
+    it 'fills the limit with chapter workshops that have several sponsors and organisers' do
+      chapter = Fabricate(:chapter)
+      member = Fabricate(:member, groups: [Fabricate(:students, chapter:)])
+      workshops = create_dated_workshops(chapter:, starts_at: Time.zone.local(2030, 7, 1, 9), count: 12)
+      workshops.each do |workshop|
+        Fabricate.times(2, :workshop_sponsor, workshop:)
+        Fabricate.times(2, :member).each { |organiser| organiser.add_role(:organiser, workshop) }
+      end
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards).to eq(workshops.first(10))
+    end
+
+    it 'counts events and the meeting towards the card limit' do
+      chapter = Fabricate(:chapter)
+      member = Fabricate(:member, groups: [Fabricate(:students, chapter:)])
+      create_dated_workshops(chapter:, starts_at: Time.zone.local(2030, 2, 1, 9), count: 8)
+      Fabricate(:event, date_and_time: Time.zone.local(2030, 2, 20, 18))
+      Fabricate(:event, date_and_time: Time.zone.local(2030, 2, 21, 18))
+      meeting = Fabricate(:meeting, date_and_time: Time.zone.local(2030, 2, 22, 18), ends_at: Time.zone.local(2030, 2, 22, 20))
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards.size).to eq(10)
+      expect(cards).not_to include(meeting)
+    end
+
+    it 'lists every card when fewer than the limit are upcoming' do
+      chapter = Fabricate(:chapter)
+      member = Fabricate(:member, groups: [Fabricate(:students, chapter:)])
+      workshops = create_dated_workshops(chapter:, starts_at: Time.zone.local(2030, 3, 1, 9), count: 3)
+      event = Fabricate(:event, date_and_time: Time.zone.local(2030, 3, 20, 18))
+      meeting = Fabricate(:meeting, date_and_time: Time.zone.local(2030, 3, 21, 18), ends_at: Time.zone.local(2030, 3, 21, 20))
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards.size).to eq(5)
+      expect(cards).to include(*workshops, event, meeting)
+    end
+
+    it 'lists a workshop once when the member accepted invitations in two roles for it' do
+      member = Fabricate(:member)
+      workshop = Fabricate(:workshop, date_and_time: Time.zone.local(2030, 8, 1, 18, 30))
+      Fabricate(:attending_workshop_invitation, member:, workshop:, role: 'Student')
+      Fabricate(:attending_workshop_invitation, member:, workshop:, role: 'Coach')
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards).to eq([workshop])
+    end
+
+    it 'lists a workshop once when it is both a chapter workshop and accepted' do
+      chapter = Fabricate(:chapter)
+      member = Fabricate(:member, groups: [Fabricate(:students, chapter:)])
+      workshop = Fabricate(:workshop, chapter:, date_and_time: Time.zone.local(2030, 8, 10, 18, 30))
+      Fabricate(:attending_workshop_invitation, member:, workshop:)
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards).to eq([workshop])
+    end
+
+    it 'merges accepted and chapter workshops by start time across the limit' do
+      chapter = Fabricate(:chapter)
+      member = Fabricate(:member, groups: [Fabricate(:students, chapter:)])
+      accepted = Array.new(4) do |i|
+        workshop = Fabricate(:workshop, date_and_time: Time.zone.local(2030, 10, 2, 9) + (i * 2).days)
+        Fabricate(:attending_workshop_invitation, member:, workshop:)
+        workshop
+      end
+      workshops = Array.new(12) { |i| Fabricate(:workshop, chapter:, date_and_time: Time.zone.local(2030, 10, 1, 9) + (i * 2).days) }
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards).to eq((accepted + workshops).sort_by(&:date_and_time).first(10))
+    end
+
+    it 'lists only accepted invitations when they fill the card limit' do
+      chapter = Fabricate(:chapter)
+      member = Fabricate(:member, groups: [Fabricate(:students, chapter:)])
+      accepted = Array.new(10) do |i|
+        workshop = Fabricate(:workshop, date_and_time: Time.zone.local(2030, 9, 1, 9) + i.days)
+        Fabricate(:attending_workshop_invitation, member:, workshop:)
+        workshop
+      end
+      create_dated_workshops(chapter:, starts_at: Time.zone.local(2030, 8, 1, 9), count: 5)
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards).to eq(accepted)
+    end
+
+    it 'lists accepted invitations beyond the card limit' do
+      member = Fabricate(:member)
+      accepted = Array.new(12) do |i|
+        workshop = Fabricate(:workshop, date_and_time: Time.zone.local(2030, 4, 1, 9) + i.days)
+        Fabricate(:attending_workshop_invitation, member:, workshop:)
+        workshop
+      end
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards).to eq(accepted)
+    end
+
+    it 'fills the remaining limit with the earliest chapter workshops alongside accepted invitations' do
+      chapter = Fabricate(:chapter)
+      member = Fabricate(:member, groups: [Fabricate(:students, chapter:)])
+      accepted = Array.new(4) do |i|
+        workshop = Fabricate(:workshop, date_and_time: Time.zone.local(2030, 5, 1, 9) + i.days)
+        Fabricate(:attending_workshop_invitation, member:, workshop:)
+        workshop
+      end
+      workshops = create_dated_workshops(chapter:, starts_at: Time.zone.local(2030, 6, 1, 9), count: 20)
+
+      cards = described_class.upcoming_events_for_user(member).values.flatten
+
+      expect(cards.size).to eq(10)
+      expect(cards).to include(*accepted)
+      expect(cards).to include(*workshops.first(6))
+      expect(cards).not_to include(workshops[6])
     end
   end
 

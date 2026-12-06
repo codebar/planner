@@ -454,4 +454,52 @@ RSpec.describe Workshop do
       expect(workshop.cancellations_open?).to be(false)
     end
   end
+
+  describe '#eligible_organisers' do
+    let(:chapter_organiser) { Fabricate(:member) }
+
+    before { chapter_organiser.add_role(:organiser, workshop.chapter) }
+
+    it 'includes organisers of the workshop chapter' do
+      expect(workshop.eligible_organisers).to include(chapter_organiser)
+    end
+
+    it 'excludes organisers of other chapters' do
+      other_chapter_organiser = Fabricate(:member)
+      other_chapter_organiser.add_role(:organiser, Fabricate(:chapter))
+
+      expect(workshop.eligible_organisers).not_to include(other_chapter_organiser)
+    end
+
+    it 'includes a current organiser who does not organise the chapter' do
+      current_organiser = Fabricate(:member)
+      current_organiser.add_role(:organiser, workshop)
+
+      expect(workshop.eligible_organisers).to include(current_organiser)
+    end
+
+    it 'sorts by name' do
+      zoe = Fabricate(:member, name: 'Zoe', surname: 'Zebra')
+      adam = Fabricate(:member, name: 'Adam', surname: 'Aardvark')
+      zoe.add_role(:organiser, workshop.chapter)
+      adam.add_role(:organiser, workshop.chapter)
+
+      ids = workshop.eligible_organisers.map(&:id)
+
+      expect(ids.index(adam.id)).to be < ids.index(zoe.id)
+    end
+  end
+
+  describe '#default_organisers' do
+    it 'returns the organisers of the workshop chapter' do
+      chapter_organiser = Fabricate(:member)
+      chapter_organiser.add_role(:organiser, workshop.chapter)
+
+      expect(workshop.default_organisers).to contain_exactly(chapter_organiser)
+    end
+
+    it 'returns no organisers when the workshop has no chapter' do
+      expect(Fabricate.build(:workshop, chapter: nil).default_organisers).to be_empty
+    end
+  end
 end

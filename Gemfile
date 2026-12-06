@@ -35,12 +35,15 @@ gem 'jwt'
 # vips backend is never loaded.
 gem 'image_processing'
 gem 'mini_magick'
-gem 'json', '~> 3.1'
+gem 'json', '~> 3.2'
 gem 'mutex_m' # LOCKED: Added because of activesupport 7.0
 gem 'nokogiri'
 gem 'omniauth'
 gem 'omniauth-github'
 gem 'omniauth-rails_csrf_protection'
+# LOCKED: 2.1.0 starts blocking cross-origin redirects, which fixes
+# GHSA-h4fh-g8xf-8255 (refresh token leaked to an attacker host).
+gem 'oauth2', '>= 2.1.0'
 gem 'pg'
 gem 'premailer-rails'
 
@@ -71,7 +74,7 @@ gem 'msgpack'
 gem 'rails-html-sanitizer', '~> 1.7.2'
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem 'puma', '~> 8.0'
+gem 'puma', '~> 8.1'
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
 gem 'turbo-rails'
 # Hotwire's modest JavaScript framework [https://stimulus.hotwired.dev]
@@ -135,7 +138,7 @@ gem 'rollbar'
 gem 'scout_apm'
 gem 'rqrcode'
 gem 'prawn'
-gem 'prawn-svg', '~> 0.40'
+gem 'prawn-svg', '~> 1.0'
 
 gem 'carrierwave-aws', '~> 1.6'
 
