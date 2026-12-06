@@ -106,6 +106,26 @@ RSpec.describe 'Managing workshop working groups' do
     within("#working-group-waiting-#{returning_inv.id}") { expect(page).to have_no_text('New') }
   end
 
+  it 'keeps the attendance feedback banner when a board refresh replaces the invitations', :js do
+    Fabricate(:workshop_invitation, workshop:, role: 'Student', attending: true, attended: true,
+                                    checked_in_at: 5.minutes.ago, automated_rsvp: true)
+    WaitingList.add(Fabricate(:workshop_invitation, workshop:, role: 'Student', attending: nil))
+
+    visit admin_workshop_path(workshop)
+    expect(page).to have_css('.working-groups-board')
+
+    find('.waiting_list').click
+    expect(page).to have_text('You have added', wait: 5)
+
+    # A third attendee only appears in the next board refresh, so the refresh
+    # definitely replaced the invitations HTML.
+    Fabricate(:workshop_invitation, workshop:, role: 'Student', attending: true)
+    page.execute_script("document.dispatchEvent(new Event('visibilitychange'))")
+
+    expect(page).to have_text('3 of', wait: 5)
+    expect(page).to have_text('You have added')
+  end
+
   it 'lets organisers pull any checked-in attendee into a group via the searchable picker', :js do
     group_id, inv_fatima = seed_picker_scenario(workshop)
 

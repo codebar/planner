@@ -30,6 +30,18 @@ RSpec.describe 'Admin::WorkingGroups' do
       expect(response).to have_http_status(:found)
     end
 
+    it 'replies 403 to XHR requests from signed-in non-organisers instead of redirecting' do
+      login(member)
+
+      get admin_workshop_working_groups_path(workshop), headers: { 'X-Requested-With' => 'XMLHttpRequest' }
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it 'replies 401 to XHR requests from signed-out visitors' do
+      get admin_workshop_working_groups_path(workshop), headers: { 'X-Requested-With' => 'XMLHttpRequest' }
+      expect(response).to have_http_status(:unauthorized)
+    end
+
     it 'rejects working group requests for virtual workshops' do
       virtual = Fabricate(:virtual_workshop, date_and_time: 10.minutes.from_now, ends_at: 2.hours.from_now)
       organiser.add_role(:organiser, virtual.chapter)
