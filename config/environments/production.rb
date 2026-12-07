@@ -75,15 +75,15 @@ Rails.application.configure do
   # Host for absolute asset URLs in emails. Override for staging via ASSET_HOST env var.
   config.action_mailer.asset_host = ENV.fetch('ASSET_HOST', 'https://codebar.io')
 
-  # Outgoing SMTP settings are environment-driven so the provider can be switched
-  # (e.g. SendGrid to SES) with config vars alone. Defaults keep the current
-  # SendGrid setup when the vars are absent.
+  # Outgoing SMTP settings come from the environment and default to Amazon SES.
+  # SMTP_USERNAME and SMTP_PASSWORD are required, so a release without them fails
+  # instead of falling back to another provider.
   config.action_mailer.smtp_settings = {
     port: ENV.fetch('SMTP_PORT', '587'),
-    address: ENV.fetch('SMTP_ADDRESS', 'smtp.sendgrid.net'),
-    user_name: ENV.fetch('SMTP_USERNAME', ENV['SENDGRID_USERNAME']),
-    password: ENV.fetch('SMTP_PASSWORD', ENV['SENDGRID_PASSWORD']),
-    domain: ENV.fetch('SMTP_DOMAIN', 'heroku.com'),
+    address: ENV.fetch('SMTP_ADDRESS', 'email-smtp.eu-west-1.amazonaws.com'),
+    user_name: ENV.fetch('SMTP_USERNAME'),
+    password: ENV.fetch('SMTP_PASSWORD'),
+    domain: ENV.fetch('SMTP_DOMAIN', 'codebar.io'),
     authentication: :plain,
     enable_starttls_auto: true
   }
