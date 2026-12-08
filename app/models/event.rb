@@ -97,6 +97,8 @@ class Event < ApplicationRecord
     end
   end
 
+  def eligible_organisers = Member.manager
+
   private
 
   def duplicated_sponsors
