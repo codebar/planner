@@ -1,0 +1,74 @@
+.modal.fade#cancel-workshop-modal{ tabindex: '-1', aria: { labelledby: 'cancel-workshop-modal-title', hidden: 'true' } }
+  .modal-dialog.modal-dialog-centered.modal-lg
+    .modal-content.border-danger
+      .modal-header.bg-danger.text-white
+        %h5.modal-title#cancel-workshop-modal-title
+          %i.fas.fa-exclamation-triangle.me-2{ aria: { hidden: 'true' } }
+          = t('admin.workshop.cancel.modal.title', id: workshop.id)
+        %button.btn-close.btn-close-white{ type: 'button', data: { bs_dismiss: 'modal' }, aria: { label: 'Close' } }
+      = form_with url: admin_workshop_cancellation_path(workshop),
+                  method: :post,
+                  scope: :cancellation,
+                  local: true,
+                  html: { data: { cancel_confirmation: true, cancel_confirmation_expected: summary.confirmation_phrase } } do |f|
+        .modal-body
+          .alert.alert-danger.mb-3
+            %p.fw-bold.mb-2
+              = t('admin.workshop.cancel.modal.warning_lead',
+                  chapter: workshop.chapter.name,
+                  date_time: humanize_date(workshop.date_and_time, workshop.ends_at, with_time: true))
+            %ul.mb-0
+              %li= t('admin.workshop.cancel.modal.consequence_rsvp')
+              %li= t('admin.workshop.cancel.modal.consequence_visibility')
+              %li= t('admin.workshop.cancel.modal.consequence_reminders')
+              %li
+                - if summary.total_recipients_count.positive?
+                  %strong
+                    = t('admin.workshop.cancel.modal.consequence_emails', count: summary.total_recipients_count)
+                  %br
+                  %small
+                    = t('admin.workshop.cancel.modal.recipient_breakdown',
+                        attending: summary.attending_count,
+                        attending_students: summary.attending_students_count,
+                        attending_coaches: summary.attending_coaches_count,
+                        waitlisted: summary.waitlisted_count,
+                        waitlisted_students: summary.waitlisted_students_count,
+                        waitlisted_coaches: summary.waitlisted_coaches_count)
+                - else
+                  = t('admin.workshop.cancel.modal.consequence_no_emails')
+
+          .mb-3
+            = f.label :reason, t('admin.workshop.cancel.modal.reason_label'), class: 'form-label fw-semibold'
+            = f.text_area :reason,
+                          rows: 3,
+                          maxlength: Workshops::Canceller::MAX_REASON_LENGTH,
+                          class: 'form-control',
+                          placeholder: t('admin.workshop.cancel.modal.reason_placeholder'),
+                          data: { cancel_reason_input: true }
+            .form-text= t('admin.workshop.cancel.modal.reason_hint')
+
+          .mb-2
+            = f.label :confirmation, class: 'form-label fw-semibold' do
+              = t('admin.workshop.cancel.modal.confirmation_prompt_prefix')
+              %code.fs-6.px-2.py-1.bg-light.border.rounded.text-danger.user-select-all= summary.confirmation_phrase
+              = t('admin.workshop.cancel.modal.confirmation_prompt_suffix')
+            = f.text_field :confirmation,
+                           class: 'form-control font-monospace',
+                           autocomplete: 'off',
+                           spellcheck: 'false',
+                           required: true,
+                           placeholder: summary.confirmation_phrase,
+                           data: { cancel_confirmation_input: true }
+            .form-text.text-success.d-none{ data: { cancel_confirmation_match: true } }
+              %i.fas.fa-check-circle.me-1{ aria: { hidden: 'true' } }
+              = t('admin.workshop.cancel.modal.confirmation_matched')
+
+        .modal-footer.bg-light
+          %button.btn.btn-secondary{ type: 'button', data: { bs_dismiss: 'modal' } }
+            = t('admin.workshop.cancel.modal.keep_button')
+          %button.btn.btn-danger.fw-semibold{ type: 'submit', disabled: true, data: { cancel_confirmation_submit: true } }
+            %i.fas.fa-ban.me-1{ aria: { hidden: 'true' } }
+            - if summary.total_recipients_count.positive?
+              = t('admin.workshop.cancel.modal.submit_with_notify', count: summary.total_recipients_count)
+            - else
+              = t('admin.workshop.cancel.modal.submit_without_notify')
