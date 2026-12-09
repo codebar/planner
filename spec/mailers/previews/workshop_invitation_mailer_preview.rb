@@ -22,4 +22,8 @@ class WorkshopInvitationMailerPreview < ActionMailer::Preview
   def notify_waiting_list
     WorkshopInvitationMailer.notify_waiting_list(WorkshopInvitation.first)
   end
+
+  def cancelled
+    WorkshopInvitationMailer.cancelled(Workshop.last, Member.last, WorkshopInvitation.first)
+  end
 end

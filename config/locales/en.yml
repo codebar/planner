@@ -118,6 +118,8 @@ en:
         subject: "A spot just became available"
       waiting_list_reminder:
         subject: "Reminder: you're on the codebar waiting list (%{date_time})"
+      cancelled:
+        subject: "Workshop Cancelled: %{date_time}"
       virtual:
         invite_coach:
           subject: "Virtual Workshop Coach Invitation %{date_time}"
@@ -127,6 +129,8 @@ en:
           subject: "Virtual Workshop Reminder %{date_time}"
         waiting_list_reminder:
           subject: "Reminder: you're on the codebar waiting list (%{date_time})"
+        cancelled:
+          subject: "Virtual Workshop Cancelled: %{date_time}"
   workshop:
     title: Workshop at %{host} - %{date}
     lead: "Join us in our in-person workshops to learn programming in a supportive and collaborative environment at your own pace, or share your knowledge and coach our students."
@@ -276,6 +280,15 @@ en:
     no_spaces_available: "There are no available spots left for this workshop but you can always join the waiting list."
     already_attending: "You are attending this event"
     on_waiting_list: You are on the waiting list.
+    cancelled:
+      badge: "Cancelled"
+      banner_title: "This workshop has been cancelled"
+      banner_body: "This workshop is no longer taking place and RSVPs are closed. No attendance penalties apply."
+      reason_label: "Message from the organisers:"
+      contact_html: "Questions? Contact the organisers at %{email} or %{upcoming_link}."
+      upcoming_events_link: "browse upcoming events"
+      invitation_card_body: "This workshop has been cancelled. RSVPs and waiting list changes are closed."
+      rsvp_closed: "This workshop has been cancelled and RSVPs are closed."
     virtual:
       title: "Virtual workshop for %{chapter}"
       title_with_date: "Virtual workshop for %{chapter} 🌐 %{date}"
@@ -786,6 +799,44 @@ en:
       invitation_management:
         removal_promotes_waitlist: If you remove an attendee from this page while the workshop has not started, their seat is automatically given to the top waiting-list member for the same role, who is confirmed and emailed. You can add and remove members here regardless of the RSVP close times.
       not_invitable: "The workshop is not invitable"
+      cancelled_cannot_invite: "This workshop has been cancelled and invitations can no longer be sent."
+      cancel:
+        button: "Cancel workshop"
+        success:
+          one: "Workshop cancelled. A cancellation email is being sent to 1 member."
+          other: "Workshop cancelled. Cancellation emails are being sent to %{count} members."
+        success_no_recipients: "Workshop cancelled. No attendees or waitlisted members needed to be emailed."
+        already_cancelled: "This workshop has already been cancelled."
+        not_cancellable: "Only upcoming workshops can be cancelled."
+        invalid_confirmation: "Confirmation did not match. Type '%{phrase}' to cancel this workshop."
+        reason_too_long: "Cancellation note must be %{max} characters or fewer."
+        banner_title: "This workshop has been cancelled"
+        banner_meta: "Cancelled on %{timestamp}."
+        banner_meta_with_actor: "Cancelled by %{actor} on %{timestamp}."
+        banner_reason_label: "Note shared with attendees:"
+        banner_effects: "RSVPs, waiting list, check-in, and automated reminders are disabled, and this workshop is hidden from public listings."
+        modal:
+          title: "Cancel Workshop #%{id}"
+          warning_lead: "You are about to permanently cancel the %{chapter} workshop on %{date_time}. This cannot be undone."
+          consequence_rsvp: "RSVPs, waiting list sign-ups, and check-in will close immediately."
+          consequence_visibility: "The workshop will be removed from public listings, and a cancellation banner will appear on its direct page."
+          consequence_reminders: "Workshop reminders, waiting list alerts, and post-workshop feedback emails will not be sent."
+          consequence_emails:
+            one: "1 member will be emailed immediately:"
+            other: "%{count} members will be emailed immediately:"
+          recipient_breakdown: "%{attending} confirmed (%{attending_students} students, %{attending_coaches} coaches) and %{waitlisted} waitlisted (%{waitlisted_students} students, %{waitlisted_coaches} coaches)."
+          consequence_no_emails: "No confirmed attendees or waitlisted members are currently registered, so no emails will be sent."
+          reason_label: "Note for attendees (optional)"
+          reason_placeholder: "e.g. Host venue unavailable due to bad weather — we will reschedule soon."
+          reason_hint: "Included in the cancellation email and shown on the workshop page."
+          confirmation_prompt_prefix: "Type"
+          confirmation_prompt_suffix: "to confirm:"
+          confirmation_matched: "Confirmation matched — you can now cancel this workshop."
+          keep_button: "Keep workshop"
+          submit_with_notify:
+            one: "Cancel workshop & notify 1 member"
+            other: "Cancel workshop & notify %{count} members"
+          submit_without_notify: "Cancel workshop"
       virtual:
         details:
           title: Virtual workshop details

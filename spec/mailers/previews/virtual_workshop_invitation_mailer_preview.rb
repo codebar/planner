@@ -18,4 +18,8 @@ class VirtualWorkshopInvitationMailerPreview < ActionMailer::Preview
   def waiting_list_reminder
     VirtualWorkshopInvitationMailer.waiting_list_reminder(Workshop.last, Member.last, WorkshopInvitation.first)
   end
+
+  def cancelled
+    VirtualWorkshopInvitationMailer.cancelled(Workshop.last, Member.last, WorkshopInvitation.first)
+  end
 end

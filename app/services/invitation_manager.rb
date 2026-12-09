@@ -42,6 +42,8 @@ class InvitationManager
   handle_asynchronously :send_meeting_emails
 
   def send_workshop_attendance_reminders(workshop)
+    return if workshop.cancelled?
+
     workshop_mailer = workshop.virtual? ? VirtualWorkshopInvitationMailer : WorkshopInvitationMailer
     workshop.attendances.not_reminded.each do |invitation|
       workshop_mailer.send(:attending_reminder, workshop, invitation.member, invitation).deliver_later
@@ -51,7 +53,7 @@ class InvitationManager
   handle_asynchronously :send_workshop_attendance_reminders
 
   def send_workshop_emails(workshop, audience, initiator_id = nil)
-    return unless workshop.invitable?
+    return unless workshop_invitable?(workshop)
 
     logger = invitation_logger(workshop, initiator_id, audience, workshop.chapter_id)
     result = start_invitation_batch(logger)
@@ -70,7 +72,7 @@ class InvitationManager
   handle_asynchronously :send_workshop_emails
 
   def send_virtual_workshop_emails(workshop, audience, initiator_id = nil)
-    return unless workshop.invitable?
+    return unless workshop_invitable?(workshop)
 
     logger = invitation_logger(workshop, initiator_id, audience, workshop.chapter_id)
     result = start_invitation_batch(logger)
@@ -89,6 +91,8 @@ class InvitationManager
   handle_asynchronously :send_virtual_workshop_emails
 
   def send_workshop_waiting_list_reminders(workshop)
+    return if workshop.cancelled?
+
     workshop_mailer = workshop.virtual? ? VirtualWorkshopInvitationMailer : WorkshopInvitationMailer
     workshop.invitations.on_waiting_list.not_reminded.each do |invitation|
       workshop_mailer.send(:waiting_list_reminder, workshop, invitation.member, invitation).deliver_later
@@ -98,12 +102,24 @@ class InvitationManager
   handle_asynchronously :send_workshop_waiting_list_reminders
 
   def send_waiting_list_emails(workshop)
+    return if workshop.cancelled?
+
     workshop = WorkshopPresenter.decorate(workshop)
 
     retrieve_and_notify_waitlisted(workshop, role: 'Coach') if workshop.coach_spaces?
     retrieve_and_notify_waitlisted(workshop, role: 'Student') if workshop.student_spaces?
   end
   handle_asynchronously :send_waiting_list_emails
+
+  def send_workshop_cancellation_emails(workshop, initiator_id = nil)
+    return unless workshop.cancelled?
+
+    recipients = Workshops::CancellationSummary.recipients_for(workshop)
+    return if recipients.empty?
+
+    deliver_cancellation_batch(workshop, recipients, initiator_id)
+  end
+  handle_asynchronously :send_workshop_cancellation_emails
 
   private
 
@@ -266,11 +282,37 @@ class InvitationManager
     end
   end
 
-  def invitation_logger(loggable, initiator_id, audience, chapter_id)
+  def workshop_invitable?(workshop)
+    workshop.invitable? && !workshop.cancelled?
+  end
+
+  def deliver_cancellation_batch(workshop, recipients, initiator_id)
+    logger = invitation_logger(workshop, initiator_id, 'attendees_and_waitlist', workshop.chapter_id,
+                               action: :cancellation)
+    result = start_invitation_batch(logger)
+    return result if result.is_a?(String)
+
+    deliver_cancellation_emails(workshop, recipients, logger)
+    logger&.finish_batch(recipients.size)
+  rescue StandardError => e
+    logger&.fail_batch(e)
+    raise
+  end
+
+  def deliver_cancellation_emails(workshop, recipients, logger)
+    workshop_mailer = workshop.virtual? ? VirtualWorkshopInvitationMailer : WorkshopInvitationMailer
+    recipients.each do |invitation|
+      send_email_with_logging(logger, invitation.member, invitation) do
+        workshop_mailer.cancelled(workshop, invitation.member, invitation).deliver_later
+      end
+    end
+  end
+
+  def invitation_logger(loggable, initiator_id, audience, chapter_id, action: :invite)
     initiator = Member.find_by(id: initiator_id)
     return nil unless initiator
 
-    InvitationLogger.new(loggable, initiator, audience, :invite, chapter_id:)
+    InvitationLogger.new(loggable, initiator, audience, action, chapter_id:)
   end
 
   def start_invitation_batch(logger)

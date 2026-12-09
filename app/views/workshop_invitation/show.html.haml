@@ -7,8 +7,15 @@
         = @workshop.title
         %br
         %small #{humanize_date(@workshop.date_and_time, @workshop.ends_at, with_time: true)} #{@workshop.distance_of_time}
-      - if @workshop.date_and_time.past?
+      - if @workshop.cancelled?
+        %span.badge.bg-danger= t('workshops.cancelled.badge')
+      - elsif @workshop.date_and_time.past?
         %span.badge.bg-danger= t('messages.already_taken_place')
+
+  - if @workshop.cancelled?
+    .row
+      .col
+        = render partial: 'workshops/cancelled_banner', locals: { workshop: @workshop }
 
 .alert.alert-info.rounded-0.mb-0
   .row
@@ -46,7 +53,11 @@
 
     .col-12.col-md-6
       .card.border-info.mb-3
-        - if @workshop.past?
+        - if @workshop.cancelled?
+          .card-body
+            %span.badge.bg-danger.mb-2= t('workshops.cancelled.badge')
+            %p.mb-0= t('workshops.cancelled.invitation_card_body')
+        - elsif @workshop.past?
           .card-body
             %span.badge.bg-danger= t('messages.already_taken_place')
         - else

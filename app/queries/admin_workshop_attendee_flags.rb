@@ -66,7 +66,7 @@ class AdminWorkshopAttendeeFlags
   def six_months_taken_place
     WorkshopInvitation.joins(:workshop)
                       .where(member_id: @member_ids, attending: true)
-                      .where(workshops: { date_and_time: 6.months.ago...Time.zone.now })
+                      .where(workshops: { date_and_time: 6.months.ago...Time.zone.now, cancelled_at: nil })
   end
 
   # Members with a note created after the (date - 1 day) of their fifth most

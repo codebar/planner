@@ -1,7 +1,7 @@
 namespace :feedback do
   desc 'Request feedback from students that attended our latest workshop'
   task request: :environment do
-    workshops = Workshop.completed_since_yesterday
+    workshops = Workshop.not_cancelled.completed_since_yesterday
     Rails.logger.info 'Sending Feedback request emails' if workshops.any?
     workshops.each do |workshop|
       WorkshopInvitation.accepted.where(workshop:, role: 'Student').find_each do |invitation|
