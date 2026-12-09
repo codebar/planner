@@ -24,6 +24,8 @@ class WorkshopInvitationMailerPreview < ActionMailer::Preview
   end
 
   def cancelled
-    WorkshopInvitationMailer.cancelled(Workshop.last, Member.last, WorkshopInvitation.first)
+    workshop = Workshop.cancelled.first || Workshop.first
+    invitation = workshop.invitations.first || WorkshopInvitation.first
+    WorkshopInvitationMailer.cancelled(workshop, invitation&.member || Member.last, invitation)
   end
 end

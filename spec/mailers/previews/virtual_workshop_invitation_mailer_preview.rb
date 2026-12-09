@@ -20,6 +20,8 @@ class VirtualWorkshopInvitationMailerPreview < ActionMailer::Preview
   end
 
   def cancelled
-    VirtualWorkshopInvitationMailer.cancelled(Workshop.last, Member.last, WorkshopInvitation.first)
+    workshop = Workshop.where(virtual: true).cancelled.first || Workshop.where(virtual: true).first || Workshop.first
+    invitation = workshop.invitations.first || WorkshopInvitation.first
+    VirtualWorkshopInvitationMailer.cancelled(workshop, invitation&.member || Member.last, invitation)
   end
 end
