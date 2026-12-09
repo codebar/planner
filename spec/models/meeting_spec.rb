@@ -81,4 +81,57 @@ RSpec.describe Meeting do
       end
     end
   end
+
+  describe '#eligible_organisers' do
+    let(:chapter) { Fabricate(:chapter) }
+    let(:meeting) { Fabricate(:meeting, chapters: [chapter]) }
+
+    it 'includes organisers of the meeting chapters' do
+      organiser = Fabricate(:member)
+      organiser.add_role(:organiser, chapter)
+
+      expect(meeting.eligible_organisers).to include(organiser)
+    end
+
+    it 'excludes organisers of other chapters' do
+      outsider = Fabricate(:member)
+      outsider.add_role(:organiser, Fabricate(:chapter))
+
+      expect(meeting.eligible_organisers).not_to include(outsider)
+    end
+
+    it 'includes a current organiser who organises none of the chapters' do
+      current = Fabricate(:member)
+      current.add_role(:organiser, meeting)
+
+      expect(meeting.eligible_organisers).to include(current)
+    end
+
+    it 'is empty without chapters or organisers' do
+      expect(Fabricate(:meeting).eligible_organisers).to be_empty
+    end
+  end
+
+  describe '#default_organisers' do
+    it 'returns the organisers of the meeting chapters' do
+      chapter = Fabricate(:chapter)
+      organiser = Fabricate(:member)
+      organiser.add_role(:organiser, chapter)
+
+      expect(Fabricate(:meeting, chapters: [chapter]).default_organisers).to contain_exactly(organiser)
+    end
+
+    it 'excludes a current organiser who organises none of the chapters' do
+      chapter = Fabricate(:chapter)
+      current = Fabricate(:member)
+      meeting = Fabricate(:meeting, chapters: [chapter])
+      current.add_role(:organiser, meeting)
+
+      expect(meeting.default_organisers).to be_empty
+    end
+
+    it 'is empty without chapters' do
+      expect(Fabricate(:meeting).default_organisers).to be_empty
+    end
+  end
 end
