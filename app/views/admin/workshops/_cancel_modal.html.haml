@@ -29,11 +29,11 @@
                   %small
                     = t('admin.workshop.cancel.modal.recipient_breakdown',
                         attending: summary.attending_count,
-                        attending_students: summary.attending_students_count,
-                        attending_coaches: summary.attending_coaches_count,
+                        attending_students: pluralize(summary.attending_students_count, 'student'),
+                        attending_coaches: pluralize(summary.attending_coaches_count, 'coach'),
                         waitlisted: summary.waitlisted_count,
-                        waitlisted_students: summary.waitlisted_students_count,
-                        waitlisted_coaches: summary.waitlisted_coaches_count)
+                        waitlisted_students: pluralize(summary.waitlisted_students_count, 'student'),
+                        waitlisted_coaches: pluralize(summary.waitlisted_coaches_count, 'coach'))
                 - else
                   = t('admin.workshop.cancel.modal.consequence_no_emails')
 

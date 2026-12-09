@@ -48,10 +48,10 @@
         - if @workshop.cancelled_by.present?
           = t('admin.workshop.cancel.banner_meta_with_actor',
               actor: @workshop.cancelled_by.full_name,
-              timestamp: l(@workshop.cancelled_at.in_time_zone(@workshop.time_zone), format: :short))
+              timestamp: l(@workshop.cancelled_at.in_time_zone(@workshop.time_zone), format: :short).strip)
         - else
           = t('admin.workshop.cancel.banner_meta',
-              timestamp: l(@workshop.cancelled_at.in_time_zone(@workshop.time_zone), format: :short))
+              timestamp: l(@workshop.cancelled_at.in_time_zone(@workshop.time_zone), format: :short).strip)
       - if @workshop.cancellation_reason.present?
         %p.mb-2
           %strong= t('admin.workshop.cancel.banner_reason_label')

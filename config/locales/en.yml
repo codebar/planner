@@ -824,7 +824,7 @@ en:
           consequence_emails:
             one: "1 member will be emailed immediately:"
             other: "%{count} members will be emailed immediately:"
-          recipient_breakdown: "%{attending} confirmed (%{attending_students} students, %{attending_coaches} coaches) and %{waitlisted} waitlisted (%{waitlisted_students} students, %{waitlisted_coaches} coaches)."
+          recipient_breakdown: "%{attending} confirmed (%{attending_students}, %{attending_coaches}) and %{waitlisted} waitlisted (%{waitlisted_students}, %{waitlisted_coaches})."
           consequence_no_emails: "No confirmed attendees or waitlisted members are currently registered, so no emails will be sent."
           reason_label: "Note for attendees (optional)"
           reason_placeholder: "e.g. Host venue unavailable due to bad weather — we will reschedule soon."

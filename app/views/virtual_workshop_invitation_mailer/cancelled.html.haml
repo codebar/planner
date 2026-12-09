@@ -25,9 +25,7 @@
                 %p
                   You do not need to take any action — your spot has been closed and this will not count against our attendance policy.
                 %p
-                  If you have any questions, please reply to this email or contact the chapter organisers at
-                  = mail_to(@workshop.chapter.email)
-                  \.
+                  If you have any questions, please reply to this email or contact the chapter organisers at #{mail_to(@workshop.chapter.email)}.
 
         .content
           %table{ bgcolor: '#FFFFFF' }
