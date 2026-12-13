@@ -153,7 +153,28 @@ class Workshop < ApplicationRecord
     rsvp_freezes_at > Time.zone.now
   end
 
+  def eligible_organisers
+    @eligible_organisers ||= Member.where(id: eligible_organiser_ids).sort_alphabetically
+  end
+
+  def default_organisers
+    @default_organisers ||= chapter_organisers
+  end
+
   private
+
+  # An unsaved workshop resolves its organisers association to the class-level
+  # permission rows, so only a persisted roster widens eligibility.
+  def eligible_organiser_ids
+    chapter_ids = chapter_organisers.pluck(:id)
+    return chapter_ids unless persisted?
+
+    chapter_ids | organisers.pluck(:id)
+  end
+
+  def chapter_organisers
+    chapter ? chapter.organisers : Member.none
+  end
 
   def set_opens_at
     new_opens_at = datetime_from_fields(rsvp_open_local_date, rsvp_open_local_time)

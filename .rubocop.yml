@@ -55,6 +55,10 @@ Style/ClassAndModuleChildren:
 Style/OptionalBooleanParameter:
   Enabled: false
 
+Style/ItBlockParameter:
+  Enabled: true
+  EnforcedStyle: allow_single_line
+
 Style/OptionHash:
   Enabled: true
 

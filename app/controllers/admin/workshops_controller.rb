@@ -29,11 +29,10 @@ class Admin::WorkshopsController < Admin::ApplicationController
     @workshop.selected_host_id = host_id
     @workshop.created_by = current_user
     authorize(@workshop)
-    if @workshop.save
-      finish_creation
-    else
-      flash[:warning] = @workshop.errors.full_messages; render 'new'
-    end
+    return if render_organiser_selection_error('new')
+    return finish_creation if @workshop.save
+
+    flash[:warning] = @workshop.errors.full_messages; render 'new'
   end
 
   def edit
@@ -57,16 +56,13 @@ class Admin::WorkshopsController < Admin::ApplicationController
     authorize @workshop
 
     @workshop.assign_attributes(workshop_params.merge(selected_host_id: host_id))
+    return if params[:workshop].key?(:organisers) && render_organiser_selection_error('edit')
 
-    if @workshop.valid?
-      @workshop.save
-      update_workshop_details
+    return render_update_error unless @workshop.valid?
 
-      redirect_to admin_workshop_path(@workshop), notice: I18n.t('admin.messages.workshop.updated')
-    else
-      flash[:warning] = @workshop.errors.full_messages
-      render 'edit'
-    end
+    @workshop.save
+    update_workshop_details
+    redirect_to admin_workshop_path(@workshop), notice: I18n.t('admin.messages.workshop.updated')
   end
 
   def send_invites; end
@@ -229,9 +225,7 @@ class Admin::WorkshopsController < Admin::ApplicationController
   end
 
   def assign_organisers(organiser_ids)
-    organiser_ids.reject!(&:empty?)
-    grant_organiser_access(organiser_ids)
-    revoke_organiser_access(organiser_ids)
+    OrganiserAssigner.new(@workshop, organiser_ids).call
   end
 
   def finish_creation
@@ -243,11 +237,11 @@ class Admin::WorkshopsController < Admin::ApplicationController
   end
 
   def assign_organisers_or_default
-    if organiser_ids.present?
-      assign_organisers(organiser_ids)
-    else
-      grant_organiser_access(@workshop.chapter.organisers.pluck(:id))
-    end
+    OrganiserAssigner.new(@workshop, organiser_ids, default_ids: default_organiser_ids).call
+  end
+
+  def default_organiser_ids
+    @workshop.default_organisers.pluck(:id)
   end
 
   def host_id
@@ -258,19 +252,28 @@ class Admin::WorkshopsController < Admin::ApplicationController
     params[:workshop][:organisers]
   end
 
-  def grant_organiser_access(organiser_ids)
-    organiser_ids.each { |id| Member.find(id).add_role(:organiser, @workshop) }
-  end
-
-  def revoke_organiser_access(organiser_ids)
-    (@workshop.organisers.pluck(:id).map(&:to_s) - organiser_ids).each do |id|
-      Member.find(id).revoke(:organiser, @workshop)
-    end
-  end
-
   def update_workshop_details
-    assign_organisers(organiser_ids)
+    assign_organisers(organiser_ids) if params[:workshop].key?(:organisers)
     assign_host(host_id)
+  end
+
+  def render_organiser_selection_error(template)
+    error = OrganiserAssigner.validation_error(@workshop, organiser_ids)
+    return false unless error
+
+    render_with_organiser_error(template, error)
+    true
+  end
+
+  def render_with_organiser_error(template, error)
+    @workshop.errors.add(:base, error)
+    flash.now[:warning] = @workshop.errors.full_messages
+    render template, status: :unprocessable_content
+  end
+
+  def render_update_error
+    flash[:warning] = @workshop.errors.full_messages
+    render 'edit'
   end
 
   def set_sponsor

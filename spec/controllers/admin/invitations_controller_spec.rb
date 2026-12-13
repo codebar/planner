@@ -76,6 +76,54 @@ RSpec.describe Admin::InvitationsController do
     end
   end
 
+  describe 'PUT #update via XHR for waiting list changes' do
+    render_views
+
+    let(:invitation) { Fabricate(:student_workshop_invitation, member: Fabricate(:member, surname: "O'Keefe")) }
+
+    before do
+      admin.add_role(:organiser, workshop.chapter)
+      login admin
+    end
+
+    it 'returns updated attendance lists and success feedback when promoting from the waiting list' do
+      WaitingList.add(invitation)
+
+      put :update, params: { id: invitation.token, workshop_id: workshop.id, attending: 'true' }, xhr: true
+
+      expect(response).to have_http_status(:success)
+      expect(invitation.reload.attending).to be(true)
+      expect(WaitingList.find_by(invitation:)).to be_nil
+      feedback = Capybara.string(response.body).find('[data-invitation-management-feedback].alert-success')
+      expect(feedback.text).to include("You have added #{invitation.member.full_name} to the workshop")
+    end
+
+    it 'returns updated waiting list and success feedback when removing from the waiting list' do
+      WaitingList.add(invitation)
+
+      put :update, params: { id: invitation.token, workshop_id: workshop.id, attending: 'false' }, xhr: true
+
+      expect(response).to have_http_status(:success)
+      expect(WaitingList.find_by(invitation:)).to be_nil
+      feedback = Capybara.string(response.body).find('[data-invitation-management-feedback].alert-success')
+      expect(feedback.text).to include("You have removed #{invitation.member.full_name} from the waiting list.")
+    end
+
+    it 'returns error feedback and preserves the waiting list entry when updating fails' do
+      WaitingList.add(invitation)
+      allow(Workshop).to receive(:find).with(workshop.id.to_s).and_return(workshop)
+      allow(workshop.invitations).to receive(:find_by!).with(token: invitation.token).and_return(invitation)
+      allow(invitation).to receive(:update).and_return(false)
+
+      put :update, params: { id: invitation.token, workshop_id: workshop.id, attending: 'true' }, xhr: true
+
+      expect(response).to have_http_status(:success)
+      expect(WaitingList.find_by(invitation:)).to be_present
+      feedback = Capybara.string(response.body).find('[data-invitation-management-feedback].alert-danger')
+      expect(feedback.text).to include("Error adding #{invitation.member.full_name}")
+    end
+  end
+
   describe 'PUT #update (RSVP page toggle)' do
     before do
       admin.add_role(:organiser, workshop.chapter)
@@ -156,6 +204,20 @@ RSpec.describe Admin::InvitationsController do
     end
   end
 
+  context 'when the organiser is not authorised for the workshop' do
+    before do
+      login Fabricate(:chapter_organiser)
+      request.env['HTTP_REFERER'] = '/admin/member/3'
+    end
+
+    it 'replies 403 to the XHR instead of redirecting' do
+      put :update, params: { workshop_id: workshop.id, id: invitation.token, attending: 'true' }, xhr: true
+
+      expect(response).to have_http_status(:forbidden)
+      expect(invitation.reload.attending).to be_nil
+    end
+  end
+
   context 'when recording activity' do
     before do
       admin.add_role(:organiser, workshop.chapter)
@@ -168,6 +230,64 @@ RSpec.describe Admin::InvitationsController do
 
       expect(PublicActivity::Activity.exists?(owner: admin, key: 'invitation.rsvp_override',
                                               recipient: invitation.member)).to be(true)
+    end
+  end
+
+  describe 'PUT #update (attendee pairing note)' do
+    let(:student_invitation) do
+      Fabricate(:workshop_invitation, workshop:, role: 'Student', attending: true, attended: true,
+                                      checked_in_at: 5.minutes.ago, tutorial: 'Python', note: 'Loops')
+    end
+    let(:coach_invitation) do
+      Fabricate(:workshop_invitation, workshop:, role: 'Coach', attending: true, attended: true,
+                                      checked_in_at: 4.minutes.ago, tutorial: nil, note: 'Ruby & Rails')
+    end
+
+    before do
+      admin.add_role(:organiser, workshop.chapter)
+      login admin
+    end
+
+    it 'updates a student note via XHR without sending emails or altering tutorial or check-in state' do
+      original_checked_in_at = student_invitation.checked_in_at
+      expect do
+        put :update,
+            params: { workshop_id: workshop.id, id: student_invitation.token,
+                      workshop_invitation: { tutorial: 'Should be ignored', note: 'Switched to JavaScript today' } },
+            xhr: true
+      end.not_to(change { ActionMailer::Base.deliveries.count })
+
+      expect(response).to have_http_status(:success)
+      student_invitation.reload
+      expect(student_invitation.tutorial).to eq('Python')
+      expect(student_invitation.note).to eq('Switched to JavaScript today')
+      expect(student_invitation.attended).to be(true)
+      expect(student_invitation.checked_in_at.to_i).to eq(original_checked_in_at.to_i)
+      expect(PublicActivity::Activity.exists?(owner: admin, key: 'invitation.note_updated',
+                                              recipient: student_invitation.member)).to be(true)
+    end
+
+    it 'updates a coach note via XHR and records who updated it' do
+      put :update,
+          params: { workshop_id: workshop.id, id: coach_invitation.token,
+                    workshop_invitation: { note: 'JavaScript & React' } },
+          xhr: true
+
+      expect(response).to have_http_status(:success)
+      coach_invitation.reload
+      expect(coach_invitation.note).to eq('JavaScript & React')
+      expect(PublicActivity::Activity.exists?(owner: admin, key: 'invitation.note_updated',
+                                              recipient: coach_invitation.member)).to be(true)
+    end
+
+    it 'clears a note when submitted blank' do
+      put :update,
+          params: { workshop_id: workshop.id, id: student_invitation.token,
+                    workshop_invitation: { note: '   ' } },
+          xhr: true
+
+      expect(response).to have_http_status(:success)
+      expect(student_invitation.reload.note).to be_nil
     end
   end
 end

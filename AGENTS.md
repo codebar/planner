@@ -185,6 +185,18 @@ This app uses Heroku. See `Makefile` for deployment commands (requires appropria
 - `make deploy_production`
 - `make deploy_staging`
 
+Production and staging send mail through Amazon SES over SMTP. Both run with `RAILS_ENV=production`, so `config/environments/production.rb` reads these variables from the Heroku config:
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `SMTP_USERNAME` | yes | — | SES SMTP username. The release fails without it. |
+| `SMTP_PASSWORD` | yes | — | SES SMTP password. The release fails without it. |
+| `SMTP_ADDRESS` | no | `email-smtp.eu-west-1.amazonaws.com` | SMTP host |
+| `SMTP_PORT` | no | `587` | SMTP port, STARTTLS |
+| `SMTP_DOMAIN` | no | `codebar.io` | HELO domain |
+
+A release without the two credentials stops in `rake db:prepare`, before dynos swap.
+
 ## Additional Tools
 
 - **Email preview**: Letter Opener (development) - emails open in browser

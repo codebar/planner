@@ -30,7 +30,7 @@ RSpec.feature 'An admin managing workshops' do
       scenario 'displays details specific to a virtual workshop' do
         expect(page).to have_text('Virtual workshop details')
         expect(page).to have_text("Slack channel: ##{workshop.slack_channel}")
-        expect(page).to have_text('codebar Discord')
+        expect(page).to have_no_text('codebar Discord')
       end
 
       scenario 'displays the available student coach workshop spots' do

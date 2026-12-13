@@ -31,14 +31,18 @@ jobs:
     env:
       RAILS_ENV: production
       # The task boots the app but never connects to a database; the URL only
-      # needs to resolve to a configured adapter. Initializers run at boot read
-      # PLANNER_SECRET (config/initializers/secret_token.rb) and AWS
-      # credentials (config/initializers/carrier_wave.rb); nothing connects to
+      # needs to resolve to a configured adapter. Initializers and the mail
+      # settings read at boot need PLANNER_SECRET
+      # (config/initializers/secret_token.rb), AWS credentials
+      # (config/initializers/carrier_wave.rb), and SMTP_USERNAME/SMTP_PASSWORD
+      # (config/environments/production.rb); nothing sends mail or connects to
       # S3 during precompile, so fake values are enough.
       DATABASE_URL: postgres://u:p@localhost:5432/planner_placeholder
       PLANNER_SECRET: fake
       AWS_ACCESS_KEY: fake
       AWS_SECRET_ACCESS_KEY: fake
+      SMTP_USERNAME: fake
+      SMTP_PASSWORD: fake
     steps:
     - name: Checkout code
       uses: actions/checkout@v7

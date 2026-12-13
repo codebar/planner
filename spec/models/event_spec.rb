@@ -120,4 +120,19 @@ RSpec.describe Event do
       expect(described_class.single_chapter).not_to include(multi)
     end
   end
+
+  describe '#eligible_organisers' do
+    it 'includes admins and organisers' do
+      admin = Fabricate(:member)
+      admin.add_role(:admin)
+      organiser = Fabricate(:member)
+      organiser.add_role(:organiser, Fabricate(:chapter))
+
+      expect(event.eligible_organisers).to include(admin, organiser)
+    end
+
+    it 'excludes members who are neither' do
+      expect(event.eligible_organisers).not_to include(Fabricate(:member))
+    end
+  end
 end

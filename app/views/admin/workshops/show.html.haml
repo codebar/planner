@@ -74,9 +74,6 @@
               %strong="#{t('admin.workshop.virtual.details.slack')}:"
               #{link_to("##{@workshop.slack_channel}", @workshop.slack_channel_link)}
               %br
-              %strong="#{t('admin.workshop.virtual.details.discord')}:"
-              #{link_to(t('social_media_links.discord_invitation'), t('social_media_links.discord_invitation'))}
-              %br
               %br
               #{t('admin.workshop.virtual.details.more_html', slack_channel: link_to('#organisers', 'https://codebar.slack.com/archives/G08CQ5KFD'))}
 
