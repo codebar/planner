@@ -2,6 +2,7 @@
 
 module WorkshopCancellationDemoSeeder
   DEMO_DESCRIPTION = 'Cancel Workshop Demo — hands-on HTML, CSS, JavaScript, Ruby & Python workshop.'
+  COMPANION_DESCRIPTION = 'Regular weekly codebar workshop — remains listed after cancelling the demo workshop.'
   ROSTER = [
     { name: 'Amara', surname: 'Okafor', role: 'Student', tutorial: 'HTML & CSS',
       note: 'Flexbox layout', status: :attending },
@@ -23,11 +24,14 @@ module WorkshopCancellationDemoSeeder
 
   def run!
     chapter = find_or_create_chapter
-    host = Sponsor.joins(:address).first || raise('No sponsor with an address found; run db:seed first.')
+    hosts = Sponsor.joins(:address).limit(2).to_a
+    raise('No sponsor with an address found; run db:seed first.') if hosts.empty?
+
     organiser = find_or_create_organiser(chapter)
-    workshop = reset_demo_workshop(chapter, host, organiser)
+    workshop = reset_workshop(chapter, hosts.first, organiser, description: DEMO_DESCRIPTION, days_ahead: 3)
+    companion = reset_workshop(chapter, hosts.last, organiser, description: COMPANION_DESCRIPTION, days_ahead: 10)
     first_invitation = seed_roster(workshop)
-    print_summary(workshop, organiser, first_invitation)
+    print_summary(workshop, companion, organiser, first_invitation)
   end
 
   def find_or_create_chapter
@@ -47,14 +51,13 @@ module WorkshopCancellationDemoSeeder
     member
   end
 
-  def reset_demo_workshop(chapter, host, organiser)
-    workshop = Workshop.find_by(description: DEMO_DESCRIPTION) || Workshop.new(chapter:, description: DEMO_DESCRIPTION)
+  def reset_workshop(chapter, host, organiser, description:, days_ahead:)
+    workshop = Workshop.find_by(description:) || Workshop.new(chapter:, description:)
     clear_existing_invitations(workshop) if workshop.persisted?
-    workshop.update!(
-      date_and_time: 3.days.from_now.change(hour: 18, min: 30), ends_at: 3.days.from_now.change(hour: 21, min: 0),
-      invitable: true, virtual: false, selected_host_id: host.id,
-      cancelled_at: nil, cancelled_by_id: nil, cancellation_reason: nil
-    )
+    day = days_ahead.days.from_now
+    workshop.update!(date_and_time: day.change(hour: 18, min: 30), ends_at: day.change(hour: 21, min: 0),
+                     invitable: true, virtual: false, selected_host_id: host.id,
+                     cancelled_at: nil, cancelled_by_id: nil, cancellation_reason: nil)
     WorkshopSponsor.find_or_create_by!(workshop:, sponsor: host).update!(host: true)
     organiser.add_role(:organiser, workshop)
     workshop
@@ -94,19 +97,20 @@ module WorkshopCancellationDemoSeeder
     end
   end
 
-  def print_summary(workshop, organiser, invitation)
-    puts "\nWorkshop Cancellation Demo Ready!"
-    puts "  Admin URL:      http://localhost:3000/admin/workshops/#{workshop.id}"
+  def print_summary(workshop, companion, organiser, invitation)
+    puts "\nWorkshop Cancellation Demo Ready (2 upcoming workshops)!"
+    puts '  Upcoming List:  http://localhost:3000/events/upcoming'
+    puts "  Cancel Target:  http://localhost:3000/admin/workshops/#{workshop.id} (confirm: CANCEL #{workshop.id})"
     puts "  Public URL:     http://localhost:3000/workshops/#{workshop.id}"
     puts "  Invitation URL: http://localhost:3000/invitation/#{invitation.token}"
+    puts "  Companion URL:  http://localhost:3000/workshops/#{companion.id} (stays listed)"
     puts '  Email Preview:  http://localhost:3000/rails/mailers/workshop_invitation_mailer/cancelled'
     puts "  Organiser:      #{organiser.email}"
-    puts "  Confirm phrase: CANCEL #{workshop.id}"
   end
 end
 
 namespace :workshop_cancellation do
-  desc 'Seed a repeatable upcoming workshop with attendees & waitlist for testing workshop cancellation'
+  desc 'Seed two repeatable upcoming workshops for testing workshop cancellation'
   task demo: :environment do
     abort 'workshop_cancellation:demo can only run in development.' unless Rails.env.development?
 
