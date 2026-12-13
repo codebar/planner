@@ -79,6 +79,8 @@ RSpec.describe Admin::InvitationsController do
   describe 'PUT #update via XHR for waiting list changes' do
     render_views
 
+    let(:invitation) { Fabricate(:student_workshop_invitation, member: Fabricate(:member, surname: "O'Keefe")) }
+
     before do
       admin.add_role(:organiser, workshop.chapter)
       login admin
@@ -92,8 +94,8 @@ RSpec.describe Admin::InvitationsController do
       expect(response).to have_http_status(:success)
       expect(invitation.reload.attending).to be(true)
       expect(WaitingList.find_by(invitation:)).to be_nil
-      expect(response.body).to include("You have added #{invitation.member.full_name} to the workshop")
-      expect(response.body).to include('alert-success')
+      feedback = Capybara.string(response.body).find('[data-invitation-management-feedback].alert-success')
+      expect(feedback.text).to include("You have added #{invitation.member.full_name} to the workshop")
     end
 
     it 'returns updated waiting list and success feedback when removing from the waiting list' do
@@ -103,8 +105,8 @@ RSpec.describe Admin::InvitationsController do
 
       expect(response).to have_http_status(:success)
       expect(WaitingList.find_by(invitation:)).to be_nil
-      expect(response.body).to include("You have removed #{invitation.member.full_name} from the waiting list.")
-      expect(response.body).to include('alert-success')
+      feedback = Capybara.string(response.body).find('[data-invitation-management-feedback].alert-success')
+      expect(feedback.text).to include("You have removed #{invitation.member.full_name} from the waiting list.")
     end
 
     it 'returns error feedback and preserves the waiting list entry when updating fails' do
@@ -117,8 +119,8 @@ RSpec.describe Admin::InvitationsController do
 
       expect(response).to have_http_status(:success)
       expect(WaitingList.find_by(invitation:)).to be_present
-      expect(response.body).to include("Error adding #{invitation.member.full_name}")
-      expect(response.body).to include('alert-danger')
+      feedback = Capybara.string(response.body).find('[data-invitation-management-feedback].alert-danger')
+      expect(feedback.text).to include("Error adding #{invitation.member.full_name}")
     end
   end
 
