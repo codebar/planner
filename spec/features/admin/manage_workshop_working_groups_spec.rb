@@ -126,6 +126,29 @@ RSpec.describe 'Managing workshop working groups' do
     expect(page).to have_text('You have added')
   end
 
+  it 'lets organisers edit an attendee note inline on Pairings and keeps Check-in in sync', :js do
+    student_inv = Fabricate(:workshop_invitation, workshop:, role: 'Student', attending: true, attended: true,
+                                                  checked_in_at: 5.minutes.ago, automated_rsvp: true,
+                                                  tutorial: 'Python', note: 'Loops')
+
+    visit admin_workshop_path(workshop)
+
+    within("#working-group-waiting-#{student_inv.id}") do
+      click_button 'Edit note'
+      expect(page).to have_text('Visible to attendees on the workshop page')
+      fill_in 'Note', with: 'Switched to JavaScript today'
+      click_button 'Save'
+    end
+
+    within("#working-group-waiting-#{student_inv.id}") do
+      expect(page).to have_text('Tutorial: Python', wait: 5)
+      expect(page).to have_text('Switched to JavaScript today')
+    end
+    within("#attendee-row-#{student_inv.id}") do
+      expect(page).to have_text('Note: Switched to JavaScript today', wait: 5)
+    end
+  end
+
   it 'auto-scrolls upward and downward when dragging near viewport edges on a long Pairings list', :js do
     seed_long_pairings_board(workshop, pairs: 14)
     page.current_window.resize_to(1280, 640)
