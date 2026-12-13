@@ -178,7 +178,7 @@ This application uses Rails 8.0 `params.expect` for parameter filtering and vali
 
 - **RDBMS**: PostgreSQL
 - **Migrations**: Standard Rails migrations in `db/migrate/`
-- **Historical migrations**: All pre-2026 migrations were removed. New databases are bootstrapped from `db/schema.rb` via `db:prepare`. The 13 migrations from 2026 onwards remain and are audited by strong_migrations.
+- **Historical migrations**: All pre-2026 migrations were removed. New databases are bootstrapped from `db/schema.rb` via `db:prepare`. Migrations from 2026 onward remain and are audited by strong_migrations.
 - **Seeds**: `db/seeds.rb` creates sample data for development
 
 ### Migrations and Heroku preboot

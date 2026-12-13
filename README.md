@@ -142,8 +142,6 @@ This project follows layered architecture principles as described in *[Layered D
 - Extract reusable queries into query objects, complex view logic into presenters
 - Use form objects for multi-model forms or complex validation
 
-AGENTS.md also references these patterns in its *For planning agents* section.
-
 ## Finding something to work on
 
 You can pick one of the open [issues](https://github.com/codebar/planner/issues), fix a bug, improve the interface, refactor the code or improve test coverage!
