@@ -15,26 +15,35 @@
     ```
 
 4. Have a look around to get a feel for the app.
-5. Run the tests. We only take pull requests with passing tests, and it's great to confirm that you have a clean slate.
+5. Run `bundle exec rspec` before you make changes.
 
-    ```
-    bundle exec rspec
-    ```
+## What we expect from a pull request
 
-6. Add a test for your change - unless you are refactoring or adjusting styles and documentation. If you are adding any functionality or fixing a bug, we need a test!
-7. Implement your change and ensure all the tests pass.
-8. Run Rubocop to ensure you are complying with the Ruby style guide. Refer to (https://rubocop.readthedocs.io/en/latest/) for cops/violation details.
-    ```
-    bundle exec rubocop
-    ```
-9. Commit, with a meaningful & descriptive message - this is very important!
+Required:
 
-    ```
-    git commit -m "Title for your commit" -m "A little more explanation"
-    ```
+- Add a test for any change in behavior.
+- Make sure that `bundle exec rspec` and `bundle exec rubocop` pass.
+- Say what you tested and what you could not test in the pull request description.
 
-10. Push to your fork and [open a pull request on Github](https://help.github.com/articles/creating-a-pull-request/) to the upstream repository.
-11. Wait for comments and feedback - we usually get back super fast!
+Before you submit:
+
+- For larger changes, open an issue first so we can agree on the approach. At roughly 400 changed lines, propose a stack of smaller pull requests.
+- Keep each pull request to one concern. Put unrelated refactors and reformatting in separate pull requests.
+- Start the description with what changed and why. Put the details below.
+- Follow the conventions in the code you change.
+- If you use a coding agent, read the [AI policy](AI-POLICY.md).
+
+## Commits and history
+
+We merge pull requests with a merge commit. The commits on your branch become part of the history of `master`.
+
+- Keep each commit focused on one logical change. Put a behavior change and its test in the same commit.
+- Make sure that the tests pass at each commit. If you install the [optional Overcommit hook](docs/rubocop.md#pre-commit-hook-optional), make sure that it passes too. Do not bypass it.
+- Rebase your branch on `master` instead of merging `master` into it. Keep merge commits off your branch.
+- While your changes are local, mark corrections with `git commit --fixup <sha>`. Before you share or push your work, fold them into the original commits with `git rebase -i --autosquash master`. After review starts, add corrections in separate commits. Do not rewrite reviewed history without agreement.
+- Describe the change in each commit subject. A prefix such as `fix:` or `test:` is optional. Remove temporary subjects such as `wip`, `fixup!`, `temp`, `oops`, and `fix typo`.
+
+Push to your fork and [open a pull request on GitHub](https://help.github.com/articles/creating-a-pull-request/) against the upstream repository.
 
 Syntax guidelines:
 
