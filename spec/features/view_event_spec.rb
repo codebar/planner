@@ -30,7 +30,8 @@ RSpec.feature 'viewing an event' do
 
       scenario 'event link preview meta tags' do
         expect(find("meta[property='og:title']", visible: false)[:content]).to eq(closed_event.name)
-        expect(find("meta[property='og:image']", visible: false)[:content]).to include('uploads/sponsor/')
+        images = all("meta[property='og:image']", visible: false).map { |tag| tag[:content] }
+        expect(images).to eq([URI.join(current_url, closed_event.venue.avatar.url).to_s])
         expect(find("meta[property='og:description']", visible: false)[:content]).to eq(closed_event.description)
         expect(find("meta[property='event:start_time']", visible: false)[:content]).to be_present
       end
