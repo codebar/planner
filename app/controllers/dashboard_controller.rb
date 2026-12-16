@@ -6,6 +6,7 @@ class DashboardController < ApplicationController
 
   def show
     @chapters = Chapter.active.all.order(:created_at)
+    @stats = DashboardQuery.homepage_stats
     @user = current_user ? MemberPresenter.new(current_user) : nil
     @upcoming_workshops = DashboardQuery.upcoming_events.map.each_with_object({}) do |(key, value), hash|
       hash[key] = EventPresenter.decorate_collection(value)

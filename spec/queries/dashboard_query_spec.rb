@@ -31,6 +31,18 @@ RSpec.describe DashboardQuery do
     event.venue&.name if event.respond_to?(:venue)
   end
 
+  describe '.homepage_stats' do
+    it 'counts members, students, past workshops and events, and active chapters' do
+      chapter = Fabricate(:chapter_with_groups)
+      Fabricate(:chapter, active: false)
+      Fabricate(:past_workshop, chapter:)
+      Fabricate(:event, date_and_time: 3.months.ago, chapters: [chapter])
+      Fabricate(:workshop, chapter:)
+
+      expect(described_class.homepage_stats).to eq(members: 4, students: 2, events: 2, chapters: 1)
+    end
+  end
+
   describe '.upcoming_events' do
     it 'returns an empty hash when there are no upcoming events' do
       expect(described_class.upcoming_events).to eq({})

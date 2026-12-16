@@ -33,6 +33,15 @@ class DashboardQuery
     (others.first(room) + accepted).sort_by(&:date_and_time).group_by(&:date)
   end
 
+  def self.homepage_stats
+    {
+      members: Member.count,
+      students: Member.joins(:groups).merge(Group.students).distinct.count,
+      events: Workshop.past.count + Event.past.count,
+      chapters: Chapter.active.count
+    }
+  end
+
   def self.total_upcoming_events_count
     workshop_count = Workshop.upcoming.count
     event_count = Event.upcoming.count
