@@ -21,7 +21,7 @@
 
   .row.mb-4
     .col-12.col-md-6
-      = select_tag 'member_lookup_id', nil, class: 'form-control', placeholder: 'Search members by name or email...'
+      = select_tag 'member_lookup_id', nil, class: 'form-control', data: { no_chosen: true }, placeholder: 'Search members by name or email...'
     .col-auto
       = link_to 'View Profile', '#', { class: 'btn btn-primary', id: 'view_profile' }
 
