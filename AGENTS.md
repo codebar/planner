@@ -1,6 +1,18 @@
 # AGENTS.md
 
-This file provides guidance to AI agents when working with code in this repository.
+Read the [AI policy](AI-POLICY.md) and [contributor guide](CONTRIBUTING.md). The person who submits a change reviews the full diff and answers for it.
+
+## Working agreement
+
+- For work beyond a typo, state your approach before you edit.
+- Keep the change focused. Leave unrelated refactors and reformatting alone.
+- Add a test for a change in behavior. Run the tests and the linter.
+- Report what you ran, the results, and what you did not run.
+- Commit one logical change at a time. Include the test in the same commit as the behavior change.
+- Use `git commit --fixup <sha>` only for unpublished work. Autosquash before you hand off or push. Keep merge commits off the branch. Do not bypass hooks.
+- If the person authorizes a force-push, use `--force-with-lease`.
+- Wait for the person to authorize each pull request, issue, or comment before you submit it.
+- Do not add agent credits to commits or pull request descriptions.
 
 ## Project Overview
 
@@ -11,8 +23,8 @@ codebar planner is a Rails 8.1 application for managing [codebar.io](https://cod
 Never work directly on the `master` branch. All changes land through a pull request from a feature branch:
 
 1. Branch: `git checkout -b feature/descriptive-name`
-2. Commit, push the branch, open a pull request
-3. Wait for approval before merging to `master`
+2. Commit and push the branch. Open a pull request only after the person reads the full diff and asks you to open it.
+3. Wait for approval before merging to `master`.
 
 Never commit or push to `master` directly, and never merge without review.
 
@@ -166,7 +178,7 @@ This application uses Rails 8.0 `params.expect` for parameter filtering and vali
 
 - **RDBMS**: PostgreSQL
 - **Migrations**: Standard Rails migrations in `db/migrate/`
-- **Historical migrations**: All pre-2026 migrations were removed. New databases are bootstrapped from `db/schema.rb` via `db:prepare`. The 13 migrations from 2026 onwards remain and are audited by strong_migrations.
+- **Historical migrations**: All pre-2026 migrations were removed. New databases are bootstrapped from `db/schema.rb` via `db:prepare`. Migrations from 2026 onward remain and are audited by strong_migrations.
 - **Seeds**: `db/seeds.rb` creates sample data for development
 
 ### Migrations and Heroku preboot
