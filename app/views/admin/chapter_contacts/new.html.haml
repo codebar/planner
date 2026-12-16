@@ -9,7 +9,7 @@
       = t('admin.chapter_contacts.recipients_count', count: @recipient_count)
     .mb-3
       = form.label :audience, t('admin.chapter_contacts.audience'), class: 'form-label'
-      = form.select :audience, options_for_select(ChapterContactAudience.options, @audience), {}, class: 'form-select', data: { chapter_contact_audience: true, contact_audience_field_map: ChapterContactAudience::FIELD_AUDIENCES.to_json, recipient_count_filter: true }
+      = form.select :audience, options_for_select(ChapterContactAudience.options, @audience), {}, class: 'form-select', data: { no_chosen: true, chapter_contact_audience: true, contact_audience_field_map: ChapterContactAudience::FIELD_AUDIENCES.to_json, recipient_count_filter: true }
     .mb-3{ data: { contact_audience_fields: 'custom_list' } }
       %fieldset
         %legend.fs-6= t('admin.chapter_contacts.custom_list_legend')

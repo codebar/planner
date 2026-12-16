@@ -1,5 +1,5 @@
 module ChapterContactAudience
-  CONFIG = {
+  CONFIG_BY_AUDIENCE = {
     'all_members' => { fields: [], query: :members },
     'chapter_organisers' => { fields: [], query: :organisers },
     'leadership_team' => { fields: [], query: :leadership_team },
@@ -8,15 +8,18 @@ module ChapterContactAudience
     'inactive_last_month' => { fields: %w[activity_period], query: :inactive_members },
     'event_rsvp' => { fields: %w[event_rsvp], query: :event_rsvp }
   }.freeze
-  AUDIENCES = CONFIG.keys.freeze
+  AUDIENCES = CONFIG_BY_AUDIENCE.keys.freeze
   ACTIVITY_MONTHS = %w[1 3 6 12].freeze
   RSVP_STATUSES = %w[attending declined unanswered].freeze
-  FIELD_AUDIENCES = CONFIG.each_with_object(Hash.new { |hash, key| hash[key] = [] }) do |(audience, config), fields|
-    config[:fields].each { |field| fields[field] << audience }
-  end.transform_values(&:freeze).freeze
+  FIELD_AUDIENCES =
+    CONFIG_BY_AUDIENCE.each_with_object(
+      Hash.new { |hash, key| hash[key] = [] }
+    ) do |(audience, config), fields|
+      config[:fields].each { |field| fields[field] << audience }
+    end.transform_values(&:freeze).freeze
 
   def self.options
-    CONFIG.keys.map { |value| [I18n.t("admin.chapter_contacts.audiences.#{value}"), value] }
+    CONFIG_BY_AUDIENCE.keys.map { |value| [I18n.t("admin.chapter_contacts.audiences.#{value}"), value] }
   end
 
   def self.activity_period_options

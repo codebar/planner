@@ -56,7 +56,7 @@ class Admin::ChapterContactsController < Admin::ApplicationController
     @chapter.contact_recipients(
       @audience, Array(attributes[:member_ids]),
       event_id: @event_id, rsvp_status: @rsvp_status, activity_months: @activity_months
-    ).pluck(:id)
+    ).ids
   end
 
   def valid_contact?(recipient_ids)

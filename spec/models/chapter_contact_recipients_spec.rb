@@ -5,16 +5,6 @@ RSpec.describe Chapter do
   let(:student_group) { Fabricate(:group, chapter:, name: 'Students') }
   let(:coach_group) { Fabricate(:group, chapter:, name: 'Coaches') }
 
-  def subscribe(member, group)
-    Fabricate(:subscription, member:, group:)
-  end
-
-  def record_activity(member, at:)
-    PublicActivity::Activity.create!(
-      owner: member, trackable: member, key: 'test.activity', created_at: at, updated_at: at
-    )
-  end
-
   describe '#contact_recipients' do
     it 'returns distinct current chapter members for a selected custom list' do
       member = Fabricate(:member)
@@ -89,5 +79,15 @@ RSpec.describe Chapter do
     it 'returns no recipients for unsupported audiences' do
       expect(chapter.contact_recipients('not_an_audience')).to be_empty
     end
+  end
+
+  def subscribe(member, group)
+    Fabricate(:subscription, member:, group:)
+  end
+
+  def record_activity(member, at:)
+    PublicActivity::Activity.create!(
+      owner: member, trackable: member, key: 'test.activity', created_at: at, updated_at: at
+    )
   end
 end

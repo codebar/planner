@@ -26,7 +26,7 @@
       = f.select :organisers,
                  options_for_select(@meeting.organisers.map { |o| [o.full_name, o.id] }, @meeting.organisers.map(&:id)),
                  { include_blank: false },
-                 { multiple: true, class: 'tom-select', data: { placeholder: 'Type to search members...' } }
+                 { multiple: true, class: 'tom-select', data: { no_chosen: true, placeholder: 'Type to search members...' } }
     .col-12
       = f.input :chapters, collection: Chapter.all, label_method: :name, value_method: :id, selected: @meeting.chapters.map(&:id), input_html: { multiple: true }
     .col-12

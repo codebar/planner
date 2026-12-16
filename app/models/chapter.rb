@@ -43,7 +43,7 @@ class Chapter < ApplicationRecord
   end
 
   def contact_recipients(audience, member_ids = [], event_id: nil, rsvp_status: nil, activity_months: '1')
-    config = ChapterContactAudience::CONFIG[audience]
+    config = ChapterContactAudience::CONFIG_BY_AUDIENCE[audience]
     return Member.none unless config
 
     contact_recipient_scope(config[:query], member_ids, event_id, rsvp_status, activity_months).distinct
@@ -92,7 +92,7 @@ class Chapter < ApplicationRecord
                                       resource_type: Event.name,
                                       resource_id: events.select(:id)
                                     ).select('members.id')
-    Member.where(id: organisers.select(:id)).or(Member.where(id: event_organiser_ids))
+    Member.where(id: organisers.ids).or(Member.where(id: event_organiser_ids))
   end
 
   def organiser_recipients(query)
