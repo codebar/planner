@@ -34,12 +34,25 @@ class DashboardQuery
   end
 
   def self.homepage_stats
+    Rails.cache.fetch(homepage_stats_cache_key, expires_in: 7.days) do
+      compute_homepage_stats
+    end
+  end
+
+  def self.compute_homepage_stats
     {
       members: Member.count,
       students: Member.joins(:groups).merge(Group.students).distinct.count,
       events: Workshop.past.count + Event.past.count,
       chapters: Chapter.active.count
     }
+  end
+
+  def self.homepage_stats_cache_key
+    # Refresh weekly (Mon 01:00 GMT window): use current week's Monday.
+    monday = Time.use_zone('UTC') { Time.zone.now.beginning_of_week(:monday) }
+    monday += 1.day if Time.use_zone('UTC') { Time.zone.now } < monday + 1.hour
+    "dashboard/homepage_stats/#{monday.to_date.iso8601}"
   end
 
   def self.total_upcoming_events_count
