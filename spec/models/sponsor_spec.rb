@@ -33,6 +33,21 @@ RSpec.describe Sponsor do
           expect(results.count).to eq(1)
         end
       end
+
+      describe 'with_recent_activity' do
+        it 'includes sponsors of workshops or events from the last four years only' do
+          recent_workshop_sponsor = Fabricate(:sponsor)
+          recent_event_sponsor = Fabricate(:sponsor)
+          old_sponsor = Fabricate(:sponsor)
+          Fabricate(:workshop_sponsor, sponsor: recent_workshop_sponsor)
+          Fabricate(:sponsorship, event: Fabricate(:event), sponsor: recent_event_sponsor)
+          Fabricate(:workshop_sponsor, sponsor: old_sponsor, workshop: Fabricate(:past_workshop, date_and_time: 5.years.ago))
+
+          results = described_class.with_recent_activity
+
+          expect(results).to contain_exactly(recent_workshop_sponsor, recent_event_sponsor)
+        end
+      end
     end
 
     describe '#website_is_url format' do
