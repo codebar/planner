@@ -93,6 +93,11 @@ jobs:
         # .ruby-version provides the Ruby version implicitly.
         bundler-cache: true
 
+    - name: Install ImageMagick for uploader specs
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends imagemagick
+
     - name: Resolve Playwright version from gem
       id: pw-version
       run: echo "version=$(bundle exec ruby -rplaywright -e 'print Playwright::COMPATIBLE_PLAYWRIGHT_VERSION')" >> $GITHUB_OUTPUT
