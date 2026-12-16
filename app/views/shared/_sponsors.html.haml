@@ -1,2 +1,5 @@
 .row.d-flex.align-items-center.justify-content-center
   = render partial: 'shared/sponsor', collection: sponsors, as: :sponsor, cached: true
+.row.justify-content-center.mt-4
+  .col-auto
+    = link_to t('pages.how_to_support_us.corporate_support.sponsor.link'), corporate_support_path, class: 'btn btn-primary'
