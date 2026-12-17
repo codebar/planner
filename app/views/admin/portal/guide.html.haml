@@ -5,13 +5,13 @@
 
       %h2 Managing admin privileges
 
-      %p To manage roles, we use the Rolify gem. At the moment, the only way to add and remove privileges is through Rails console. There are three types of special roles: chapter organisers, meeting organisers and admins.
+      %p To manage roles, we use the Rolify gem. Chapter organisers and meeting organisers are managed in the admin pages; admin privileges are managed through the Rails console. There are three types of special roles: chapter organisers, meeting organisers and admins.
 
-      %p Chapter organisers can create and modify sponsors and workshops only for chapters that they are permissioned. To make a member into an organiser of a chapter,
+      %p Chapter organisers can create and modify sponsors and workshops only for chapters that they are permissioned. To make a member into an organiser of a chapter, use the organisers page of that chapter, or in the Rails console
 
       = dot_markdown("`Member.find(:id).add_role(:organiser, Chapter.find(:id))`")
 
-      %p Meeting organisers can create and modify monthlies. To make a member into a meeting organiser,
+      %p Meeting organisers can create and modify monthlies. A meeting's organisers are selected on its edit page from the organisers of the chapters the meeting belongs to, and a new meeting starts with the organisers of the chapters it is created with. To make a member an organiser of every monthly, in the Rails console
 
       = dot_markdown("`Member.find(:id).add_role(:organiser, Meeting)`")
 
