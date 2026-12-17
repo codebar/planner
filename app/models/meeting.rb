@@ -48,8 +48,8 @@ class Meeting < ApplicationRecord
   end
 
   def eligible_organisers_for(chapters)
-    ids = chapters.flat_map { |chapter| chapter.organisers.pluck(:id) }
-    ids |= organisers.pluck(:id) if persisted?
+    ids = chapters.flat_map { |chapter| chapter.organisers.ids }
+    ids |= organisers.ids if persisted?
     Member.where(id: ids).sort_alphabetically
   end
 
@@ -60,7 +60,7 @@ class Meeting < ApplicationRecord
   private
 
   def chapter_organiser_ids
-    chapters.flat_map { |chapter| chapter.organisers.pluck(:id) }
+    chapters.flat_map { |chapter| chapter.organisers.ids }
   end
 
   def time_zone
