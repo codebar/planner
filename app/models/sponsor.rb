@@ -38,6 +38,12 @@ class Sponsor < ApplicationRecord
 
   default_scope -> { order('updated_at desc') }
   scope :active, -> { where.not(level: 'hidden') }
+  scope :with_recent_activity, lambda {
+    cutoff = 4.years.ago
+    recent_ws_ids = WorkshopSponsor.joins(:workshop).where('workshops.date_and_time >= ?', cutoff).select(:sponsor_id)
+    recent_event_ids = Sponsorship.joins(:event).where('events.date_and_time >= ?', cutoff).select(:sponsor_id)
+    where(id: recent_ws_ids).or(where(id: recent_event_ids))
+  }
   scope :by_name, ->(name) { where('lower(sponsors.name) like ?', "%#{name.downcase}%") }
 
   scope :recent_for_chapter, lambda { |chapter|
