@@ -74,7 +74,7 @@ gem 'msgpack'
 gem 'rails-html-sanitizer', '~> 1.7.2'
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem 'puma', '~> 8.1'
+gem 'puma', '~> 8.2'
 # Hotwire's SPA-like page accelerator [https://turbo.hotwired.dev]
 gem 'turbo-rails'
 # Hotwire's modest JavaScript framework [https://stimulus.hotwired.dev]
@@ -138,7 +138,7 @@ gem 'rollbar'
 gem 'scout_apm'
 gem 'rqrcode'
 gem 'prawn'
-gem 'prawn-svg', '~> 1.0'
+gem 'prawn-svg', '~> 1.1'
 
 gem 'carrierwave-aws', '~> 1.6'
 
