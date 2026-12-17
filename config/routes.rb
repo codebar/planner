@@ -205,6 +205,7 @@ Rails.application.routes.draw do
   get 'breach-code-of-conduct' => 'pages#show', id: 'breach-code-of-conduct'
   get 'how-to-support-us' => redirect('/volunteer')
   get 'volunteer' => 'pages#show', id: 'volunteer'
+  get 'our-story' => 'pages#show', id: 'our-story'
   get 'other-ways-to-support' => 'pages#show', id: 'other-ways-to-support'
   get 'corporate-support' => 'pages#show', id: 'corporate-support'
   get 'fundraise' => 'pages#show', id: 'fundraise'

@@ -386,6 +386,25 @@ es:
       edit:
         title: Editar listado de trabajos
   pages:
+    about:
+      how_subheading: "How we started"
+      p1: 'Codebar started in London in October 2013 quite simply out of frustration at being the only women in our tech teams. Then Rosa Fox was coming up from Brighton every week, and said "I love this but I can''t afford the travel, can I start a codebar in Brighton?" Being software developers we were able to quickly build out a new feature called chapters, and before we knew it 13 years later and 54 chapters globally, we''ve helped over 21,500 people from underrepresented groups in tech learn to code.'
+      p2: "We always describe it as a wonderful accident. We never set out to grow codebar the way we did, and it’s a huge testament to our community that they made it happen. Every single chapter has started because someone heard about what we do and wanted it in their city or moved somewhere new and missed it."
+      p3: "The amazing community really are behind it all 🥰"
+      today_subheading: "Today"
+      p4: "Today, codebar is a registered charity in England and Wales operating across 10 countries. Through all the growth, our mission has never changed: creating a safe, welcoming space for underrepresented people to learn to code."
+      p5: "As well as our 1:1 student and coach workshops, we've grown into a wider community of support:"
+      offerings:
+        - title: "Events"
+          text: "Extra regular sessions that are industry talks, panels, or technical workshops."
+        - title: "codebar Stories Podcast"
+          text: "Stories and advice from people across the codebar community."
+        - title: "uncodebar"
+          text: "Our annual unconference where the community sets the agenda."
+        - title: "codebar Festival"
+          text: "Our 6 day hybrid celebration of learning, talks, and workshops on all things coding, career and wellbeing."
+        - title: "Job board"
+          text: "Connecting our community with job opportunities."
     cookies:
       title: Cookies
       p1: Las cookies son pequeños fragmentos de texto que se utilizan para almacenar información en los navegadores web. Los sitios web los utilizan en varios dispositivos diferentes para almacenar y recibir identificadores y otra información. Nuestro sitio web y servicio utilizan cookies y otras tecnologías similares (colectivamente en esta Política, "cookies"), para brindarle un mejor servicio y, en general, mejorar nuestro sitio web y nuestro servicio. Por ejemplo, podemos utilizar cookies para ayudarlo a dirigirlo a la parte apropiada de nuestro sitio web, lo que indica que es un visitante habitual. También podemos utilizar información para presentarle servicios que se adapten a sus preferencias y para administrar y rastrear la efectividad de nuestros esfuerzos de marketing.

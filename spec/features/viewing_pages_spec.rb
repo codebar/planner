@@ -47,6 +47,21 @@ RSpec.feature 'A visitor to the website' do
     expect(page).to have_link('Volunteer', href: volunteer_path)
   end
 
+  scenario 'can access and view the our story page' do
+    visit root_path
+
+    expect(page).to have_link('About')
+    expect(page).to have_link('Our story', href: our_story_path)
+
+    click_on 'Our story'
+
+    expect(page).to have_css('h1', text: 'Our story')
+    expect(page).to have_text('Today, codebar is a registered charity in England and Wales operating across 10 countries.')
+    expect(page).to have_css('.row.justify-content-md-center.mt-5 .list-unstyled li', count: 5)
+    expect(page).to have_css('img[src*="about/"]', count: 4)
+    expect(page).to have_css('a.btn-primary[href="https://impact-report.codebar.io/"]')
+  end
+
   scenario 'can access page not found' do
     visit '/does_not_exist'
 
