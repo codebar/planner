@@ -51,6 +51,8 @@ class Sponsor < ApplicationRecord
   }
 
   mount_uploader(:avatar, AvatarUploader)
+  before_save :reset_workshop_preview, if: :avatar_upload_changed?
+  after_save :schedule_workshop_preview, if: :saved_change_to_avatar_upload_id?
 
   def coach_spots
     return number_of_coaches if number_of_coaches.present?
@@ -63,6 +65,25 @@ class Sponsor < ApplicationRecord
   end
 
   private
+
+  def avatar_upload_changed?
+    has_attribute?(:avatar) && (avatar.cached? || (will_save_change_to_avatar? && self[:avatar].blank?))
+  end
+
+  def reset_workshop_preview
+    # Backfill or publication can change either field after this record loads.
+    avatar_upload_id_will_change!
+    workshop_preview_key_will_change!
+    self.avatar_upload_id = avatar.cached? ? SecureRandom.uuid : nil
+    self.workshop_preview_key = nil
+  end
+
+  def schedule_workshop_preview
+    upload_id = avatar_upload_id
+    return unless upload_id
+
+    self.class.current_transaction.after_commit { GenerateWorkshopPreviewJob.enqueue_for(id, upload_id) }
+  end
 
   def website_is_url
     begin

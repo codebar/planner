@@ -28,6 +28,15 @@ RSpec.feature 'Viewing a workshop page' do
 
         include_examples 'viewing workshop details'
 
+        scenario 'the original logo remains in the metadata after a preview is ready' do
+          host = workshop.host
+          expect(WorkshopPreviewPublisher.call(host.id, host.avatar_upload_id)).to eq(:published)
+          visit workshop_path(workshop)
+
+          images = all("meta[property='og:image']", visible: false).map { |tag| tag[:content] }
+          expect(images).to eq([URI.join(current_url, "/uploads/sponsor/#{host.id}/#{host[:avatar]}").to_s])
+        end
+
         scenario 'link preview meta tags' do
           og_title = find("meta[property='og:title']", visible: false)[:content]
           expect(og_title).to eq("Workshop at #{workshop.host.name} - #{humanize_date(workshop.date_and_time)}")

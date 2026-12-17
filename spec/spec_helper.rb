@@ -74,6 +74,7 @@ RSpec.configure do |config|
     WebMock.stub_request(:any, /api\.flodesk\.com/)
            .to_return(status: 200, body: '{"status":"active","segments":[]}', headers: { 'Content-Type' => 'application/json' })
 
+    GenerateWorkshopPreviewJob.queue_adapter = :test
     DatabaseCleaner.strategy = :transaction
   end
 
