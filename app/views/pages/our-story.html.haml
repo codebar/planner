@@ -1,0 +1,46 @@
+- title 'Our story'
+
+.py-4.py-lg-5.bg-primary
+  .container
+    .row.align-items-center
+      .col-12.col-md-8
+        %h1.display-2.text-white.lh-1.mb-4 Our story
+
+.py-4.py-lg-5
+  .container
+    .row.justify-content-md-center
+      .col-12.col-md-8
+        %h2.h3.mb-4 #{t('pages.about.how_subheading')}
+        %p #{t('pages.about.p1')}
+        %p #{t('pages.about.p2')}
+        %p #{t('pages.about.p3')}
+    .row.justify-content-md-center
+      .col-12.col-md-9
+        .row.row-cols-4.g-3.mt-2
+          .col
+            .ratio.ratio-4x3
+              = image_tag 'about/codebar-brighton.jpeg', class: 'img-fluid rounded object-fit-cover', alt: 'codebar Brighton', loading: 'lazy'
+          .col
+            .ratio.ratio-4x3
+              = image_tag 'about/codebar-festival-1.jpg', class: 'img-fluid rounded object-fit-cover', alt: 'codebar Festival', loading: 'lazy'
+          .col
+            .ratio.ratio-4x3
+              = image_tag 'about/festival-2026.JPG', class: 'img-fluid rounded object-fit-cover', alt: 'codebar Festival 2026', loading: 'lazy'
+          .col
+            .ratio.ratio-4x3
+              = image_tag 'about/kim-diep-uncodebar.jpg', class: 'img-fluid rounded object-fit-cover', alt: 'uncodebar community photo', loading: 'lazy'
+
+    .row.justify-content-md-center.mt-5
+      .col-12.col-md-8
+        %h2.h3.mb-4 #{t('pages.about.today_subheading')}
+        %p= t('pages.about.p4')
+        %p= t('pages.about.p5')
+        %ul.list-unstyled
+          - t('pages.about.offerings').each do |offering|
+            %li.mb-2
+              %strong #{offering[:title]}:
+              = offering[:text]
+
+        %p.mt-4
+          = link_to 'See our latest impact report here', 'https://impact-report.codebar.io/', class: 'btn btn-primary', target: '_blank', rel: 'noopener noreferrer'
+

@@ -7,6 +7,12 @@
     %div.collapse.navbar-collapse.justify-content-end#navbarSupportedContent
       %ul.navbar-nav.ms-0
         %li.nav-item.dropdown
+          = link_to '#', { role: 'button', 'aria-expanded': 'false', 'data-bs-toggle': 'dropdown', class: 'nav-link border-0 dropdown-toggle', id: 'navbarDropdownMenuLinkAbout' } do
+            About
+          %ul.dropdown-menu{ 'aria-labelledby': 'navbarDropdownMenuLinkAbout' }
+            %li= link_to 'Our story', our_story_path, class: 'dropdown-item'
+
+        %li.nav-item.dropdown
           = link_to '#', {'role': 'button', 'aria-expanded': 'false', 'data-bs-toggle': 'dropdown', class: 'nav-link border-0 dropdown-toggle', id: 'navbarDropdownMenuLinkEvents'} do
             Events
           %ul.dropdown-menu{'aria-labelledby': 'navbarDropdownMenuLinkEvents'}
