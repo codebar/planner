@@ -92,8 +92,10 @@ RSpec.configure do |config|
   end
 
   config.after do
-    DatabaseCleaner.clean
+    # Waits for in-flight browser requests, which must not see a half-cleaned database.
     Capybara.reset_sessions! if defined?(Capybara)
+  ensure
+    DatabaseCleaner.clean
   end
 
   config.after do |example|
