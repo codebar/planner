@@ -31,6 +31,17 @@ RSpec.describe 'Delayed job configuration' do # rubocop:disable RSpec/DescribeCl
       expect(performed).to eq(['hello'])
       expect(Delayed::Job.count).to eq(0)
     end
+
+    it 'does not send the permanent failure warning to Rollbar' do
+      allow(Rollbar).to receive(:warning)
+      stub_const('FailingJob', Class.new(ApplicationJob) { define_method(:perform) { raise 'boom' } })
+      FailingJob.perform_later
+      Delayed::Job.last.update!(attempts: Delayed::Worker.max_attempts - 1)
+
+      expect(Delayed::Worker.new.work_off).to eq([0, 1])
+      expect(Delayed::Job.last).to be_failed
+      expect(Rollbar).not_to have_received(:warning)
+    end
   end
 
   describe 'failure reporting' do
