@@ -9,6 +9,12 @@ RSpec.describe 'Delayed job configuration' do # rubocop:disable RSpec/DescribeCl
     end
   end
 
+  describe 'logging' do
+    it 'writes the worker log to a standard Logger' do
+      expect(Delayed::Worker.logger).to be_an_instance_of(Logger)
+    end
+  end
+
   describe 'working off the queue' do
     around do |example|
       delay_jobs = Delayed::Worker.delay_jobs
