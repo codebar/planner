@@ -9,6 +9,30 @@ RSpec.describe 'Delayed job configuration' do # rubocop:disable RSpec/DescribeCl
     end
   end
 
+  describe 'working off the queue' do
+    # Delayed::Worker.new rebuilds the global lifecycle, so put back the one other examples rely on.
+    around do |example|
+      delay_jobs = Delayed::Worker.delay_jobs
+      lifecycle = Delayed::Worker.lifecycle
+      Delayed::Worker.delay_jobs = true
+      example.run
+    ensure
+      Delayed::Worker.delay_jobs = delay_jobs
+      Delayed::Worker.instance_variable_set(:@lifecycle, lifecycle)
+    end
+
+    it 'runs a queued job with the configured logger and removes it from the queue' do
+      performed = []
+      stub_const('QueuedJob', Class.new(ApplicationJob) { define_method(:perform) { |arg| performed << arg } })
+      QueuedJob.perform_later('hello')
+
+      expect(performed).to be_empty
+      expect(Delayed::Worker.new.work_off).to eq([1, 0])
+      expect(performed).to eq(['hello'])
+      expect(Delayed::Job.count).to eq(0)
+    end
+  end
+
   describe 'failure reporting' do
     let(:job) do
       instance_double(
