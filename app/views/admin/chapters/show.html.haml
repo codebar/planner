@@ -72,6 +72,8 @@
                   = humanize_date(workshop.date_and_time, with_time: true)
                   - if workshop.invitable?
                     (#{workshop.invitations.accepted.count})
+                  - if workshop.cancelled?
+                    %span.badge.bg-danger.ms-1 Cancelled
         - else
           There are no upcoming workshops.
       %div

@@ -4,6 +4,7 @@ class Workshop < ApplicationRecord
   include CheckInable
   include Listable
   include RsvpClosable
+  include Cancellable
 
   attr_accessor :local_date, :local_time, :local_end_time, :rsvp_open_local_date, :rsvp_open_local_time,
                 :rsvp_close_local_date, :rsvp_close_local_time, :selected_host_id
@@ -146,10 +147,14 @@ class Workshop < ApplicationRecord
   end
 
   def waitlist_open?
+    return false if cancelled?
+
     waitlist_closes_at > Time.zone.now
   end
 
   def cancellations_open?
+    return false if cancelled?
+
     rsvp_freezes_at > Time.zone.now
   end
 
@@ -212,7 +217,7 @@ class Workshop < ApplicationRecord
   end
 
   def physical_workshop_requires_host
-    return if virtual?
+    return if virtual? || cancelled?
 
     host_selected = if selected_host_id.nil?
       workshop_sponsors.any? { |link| link.host && link.sponsor.present? }

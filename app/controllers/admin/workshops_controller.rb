@@ -48,6 +48,7 @@ class Admin::WorkshopsController < Admin::ApplicationController
     end
 
     set_admin_workshop_data
+    @cancellation_summary = Workshops::CancellationSummary.for(@workshop) if @workshop.cancellable?
     working_groups_service = WorkingGroups::Service.for(@workshop)
     @working_groups_board = working_groups_service.board if working_groups_service.visible?
   end
@@ -83,9 +84,8 @@ class Admin::WorkshopsController < Admin::ApplicationController
   def invite
     set_workshop
     authorize @workshop
-    unless @workshop.invitable?
-      return redirect_to admin_workshop_path(@workshop), flash: { warning: t('admin.workshop.not_invitable') }
-    end
+    warning = invite_block_warning
+    return redirect_to admin_workshop_path(@workshop), flash: { warning: } if warning
 
     audience = params[:for]
     send_workshop_invitations(audience)
@@ -159,6 +159,13 @@ class Admin::WorkshopsController < Admin::ApplicationController
   end
 
   private
+
+  def invite_block_warning
+    return t('admin.workshop.cancelled_cannot_invite') if @workshop.cancelled?
+    return t('admin.workshop.not_invitable') unless @workshop.invitable?
+
+    nil
+  end
 
   def send_workshop_invitations(audience)
     if @workshop.virtual?

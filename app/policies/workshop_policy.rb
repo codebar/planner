@@ -23,6 +23,10 @@ class WorkshopPolicy < ApplicationPolicy
     admin_or_chapter_organiser?
   end
 
+  def cancel?
+    admin_or_chapter_organiser?
+  end
+
   private
 
   def chapter_organiser?

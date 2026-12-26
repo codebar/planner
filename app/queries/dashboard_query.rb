@@ -34,7 +34,7 @@ class DashboardQuery
   end
 
   def self.total_upcoming_events_count
-    workshop_count = Workshop.upcoming.count
+    workshop_count = Workshop.not_cancelled.upcoming.count
     event_count = Event.upcoming.count
     meeting_exists = Meeting.next.present? ? 1 : 0
 
@@ -61,7 +61,8 @@ class DashboardQuery
   private_class_method :all_events
 
   def self.upcoming_workshops
-    Workshop.eager_load(:chapter, :sponsors, :organisers)
+    Workshop.not_cancelled
+            .eager_load(:chapter, :sponsors, :organisers)
             .preload(WORKSHOP_CARD_PRELOADS)
             .today_and_upcoming
             .limit(MAX_WORKSHOP_QUERY)
@@ -72,7 +73,8 @@ class DashboardQuery
   # Workshop.upcoming orders by date_and_time ascending, so the limit keeps the
   # workshops that start soonest, which are the ones the card limit can show.
   def self.chapter_workshops_for(member)
-    Workshop.upcoming
+    Workshop.not_cancelled
+            .upcoming
             .eager_load(:chapter, :sponsors, :organisers)
             .preload(WORKSHOP_CARD_PRELOADS)
             .where(chapter: member.chapters)
@@ -84,7 +86,7 @@ class DashboardQuery
   def self.accepted_workshops_for(member)
     member.workshop_invitations.accepted
           .joins(:workshop)
-          .merge(Workshop.upcoming)
+          .merge(Workshop.not_cancelled.upcoming)
           .eager_load(workshop: %i[chapter sponsors organisers])
           .preload(workshop: WORKSHOP_CARD_PRELOADS)
           .map(&:workshop)

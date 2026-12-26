@@ -1,0 +1,13 @@
+.alert.alert-danger.my-4{ role: 'alert', data: { test: 'workshop-cancelled-banner' } }
+  %h4.alert-heading.mb-2
+    %i.fas.fa-ban.me-2{ aria: { hidden: 'true' } }
+    = t('workshops.cancelled.banner_title')
+  %p.mb-2= t('workshops.cancelled.banner_body')
+  - if workshop.cancellation_reason.present?
+    %p.mb-2
+      %strong= t('workshops.cancelled.reason_label')
+      = workshop.cancellation_reason
+  %p.mb-0
+    = t('workshops.cancelled.contact_html',
+        email: mail_to(workshop.chapter.email, workshop.chapter.email, class: 'alert-link'),
+        upcoming_link: link_to(t('workshops.cancelled.upcoming_events_link'), upcoming_events_path, class: 'alert-link'))

@@ -77,7 +77,7 @@ class Admin::InvitationsController < Admin::ApplicationController
   end
 
   def attending_successful
-    @workshop.send_attending_email(@invitation) if @workshop.future?
+    @workshop.send_attending_email(@invitation) if @workshop.future? && !@workshop.cancelled?
 
     "You have added #{@invitation.member.full_name} to the workshop as a #{@invitation.role}."
   end
@@ -93,7 +93,7 @@ class Admin::InvitationsController < Admin::ApplicationController
     MemberActivityRecorder.record(actor: current_user, key: 'invitation.rsvp_override',
                                   trackable: @invitation, recipient: @invitation.member)
 
-    promote_next_waitlist_member if freed_seat && @workshop.future?
+    promote_next_waitlist_member if freed_seat && @workshop.future? && !@workshop.cancelled?
 
     target = !freed_seat && waiting_listed ? 'the waiting list' : 'the workshop'
     {

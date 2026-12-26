@@ -29,8 +29,12 @@ class EventFeedUnion
 
     query = timed_feed_subquery(table: workshops, type: 'Workshop', comparator:, now:)
     query.join(chapters).on(workshops[:chapter_id].eq(chapters[:id]))
-    query.where(chapters[:active].eq(true).and(workshops[:date_and_time].public_send(comparator, now)))
+    query.where(active_workshop_condition(workshops, chapters))
     query
+  end
+
+  def active_workshop_condition(workshops, chapters)
+    chapters[:active].eq(true).and(workshops[:cancelled_at].eq(nil))
   end
 
   def timed_feed_subquery(table:, type:, comparator:, now:)

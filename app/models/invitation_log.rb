@@ -1,6 +1,10 @@
 class InvitationLog < ApplicationRecord
-  enum :action, { invite: 'invite', reminder: 'reminder', waiting_list_notification: 'waiting_list_notification' },
-       prefix: false
+  enum :action, {
+    invite: 'invite',
+    reminder: 'reminder',
+    waiting_list_notification: 'waiting_list_notification',
+    cancellation: 'cancellation'
+  }, prefix: false
   enum :status, { running: 'running', completed: 'completed', failed: 'failed' }, prefix: false
 
   belongs_to :loggable, polymorphic: true

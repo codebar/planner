@@ -11,7 +11,7 @@ class WaitingListsController < ApplicationController
   def create
     # Joins and leaves stop at the earlier of the RSVP close time and the
     # 3.5-hour freeze, so the waitlist handed to security stays stable.
-    return back_with_message(t('messages.waiting_list.closed')) if waitlist_closed?
+    return back_with_message(waitlist_closed_message) if waitlist_closed?
 
     @invitation.assign_attributes(invitation_params.merge(role: chosen_role(@invitation)))
 
@@ -23,7 +23,7 @@ class WaitingListsController < ApplicationController
   end
 
   def destroy
-    return back_with_message(t('messages.waiting_list.closed')) if waitlist_closed?
+    return back_with_message(waitlist_closed_message) if waitlist_closed?
 
     entry = WaitingList.find_by(invitation_id: @invitation.id)
     unless entry
@@ -60,6 +60,12 @@ class WaitingListsController < ApplicationController
 
   def waitlist_closed?
     !@invitation.workshop.waitlist_open?
+  end
+
+  def waitlist_closed_message
+    return t('workshops.cancelled.rsvp_closed') if @invitation.workshop.cancelled?
+
+    t('messages.waiting_list.closed')
   end
 
   def token

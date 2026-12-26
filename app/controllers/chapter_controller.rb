@@ -7,7 +7,7 @@ class ChapterController < ApplicationController
 
     upcoming_workshops = upcoming_events_by_chapter(@chapter)
     @upcoming_workshops = event_presenters_by_date(upcoming_workshops)
-    past_event = @chapter.workshops.most_recent
+    past_event = most_recent_workshop
     @latest_workshops = event_presenters_by_date(past_event ? [past_event] : [])
 
     @recent_sponsors = Sponsor.recent_for_chapter(@chapter).to_a
@@ -45,6 +45,10 @@ class ChapterController < ApplicationController
 
   def slug
     params.permit(:id)[:id]
+  end
+
+  def most_recent_workshop
+    @chapter.workshops.not_cancelled.most_recent
   end
 
   def upcoming_events_by_chapter(chapter)

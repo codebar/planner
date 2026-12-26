@@ -24,6 +24,8 @@ class WorkshopInvitationController < ApplicationController
   end
 
   def update
+    return back_with_message(t('workshops.cancelled.rsvp_closed')) if @invitation.workshop.cancelled?
+
     if @invitation.update(invitation_params)
       back_with_message(t('messages.invitations.updated_details'))
     else
@@ -35,6 +37,7 @@ class WorkshopInvitationController < ApplicationController
   def accept
     user = current_user || @invitation.member
     workshop = @invitation.workshop
+    return back_with_message(t('workshops.cancelled.rsvp_closed')) if workshop.cancelled?
     return back_with_message(t('messages.already_rsvped')) if @invitation.attending?
     return back_with_message(t('messages.invitations.closed')) unless workshop.rsvp_available?
 
@@ -62,6 +65,8 @@ class WorkshopInvitationController < ApplicationController
   # Inline reject from InvitationControllerConcerns
   def reject
     @workshop = WorkshopPresenter.decorate(@invitation.workshop)
+    return back_with_message(t('workshops.cancelled.rsvp_closed')) if @invitation.workshop.cancelled?
+
     if @invitation.workshop.cancellations_open?
       if @invitation.attending.eql? false
         redirect_back(fallback_location: invitation_path(@invitation),
