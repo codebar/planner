@@ -9,6 +9,12 @@ RSpec.describe 'Delayed job configuration' do # rubocop:disable RSpec/DescribeCl
     end
   end
 
+  describe 'logging' do
+    it 'sends the worker log to Semantic Logger' do
+      expect(Delayed::Worker.logger).to be_a(SemanticLogger::Logger)
+    end
+  end
+
   describe 'working off the queue' do
     around do |example|
       delay_jobs = Delayed::Worker.delay_jobs
@@ -18,7 +24,7 @@ RSpec.describe 'Delayed job configuration' do # rubocop:disable RSpec/DescribeCl
       Delayed::Worker.delay_jobs = delay_jobs
     end
 
-    it 'runs a queued job with the configured logger and removes it from the queue' do
+    it 'runs a queued job and removes it from the queue' do
       performed = []
       stub_const('QueuedJob', Class.new(ApplicationJob) { define_method(:perform) { |arg| performed << arg } })
       QueuedJob.perform_later('hello')
