@@ -6,11 +6,10 @@ class Admin::MeetingsController < Admin::ApplicationController
   end
 
   def create
-    @meeting = Meeting.new(meeting_params)
+    @meeting = Meeting.new(meeting_attributes)
+    return if render_organiser_selection_error('new')
 
-    if @meeting.save
-      assign_organisers(organiser_ids)
-      assign_chapters(chapter_ids)
+    if persist_meeting(default_organisers: true)
       redirect_to [:admin, @meeting], notice: t('admin.messages.meeting.created')
     else
       flash[:notice] = @meeting.errors.full_messages.join(', ')
@@ -27,10 +26,9 @@ class Admin::MeetingsController < Admin::ApplicationController
   def edit; end
 
   def update
-    assign_organisers(organiser_ids)
-    assign_chapters(chapter_ids)
+    return if render_organiser_selection_error('edit')
 
-    if @meeting.update(meeting_params)
+    if persist_meeting
       redirect_to [:admin, @meeting], notice: t('admin.messages.meeting.updated')
     else
       flash[:notice] = @meeting.errors.full_messages.join(', ')
@@ -62,38 +60,62 @@ class Admin::MeetingsController < Admin::ApplicationController
   end
 
   def meeting_params
-    params.expect(meeting: %i[
-                    name description slug date_and_time local_date local_time local_end_time
-                    invitable spaces venue_id sponsor_id chapters
+    params.expect(meeting: [
+                    :name, :description, :slug, :date_and_time, :local_date, :local_time, :local_end_time,
+                    :invitable, :spaces, :venue_id, :sponsor_id,
+                    { chapters: [] }
                   ])
+  end
+
+  def meeting_attributes
+    attributes = meeting_params
+    return attributes unless attributes.key?(:chapters)
+
+    attributes.merge(chapters: Chapter.where(id: submitted_chapter_ids).to_a)
+  end
+
+  def chapter_ids
+    return if params[:meeting].blank?
+
+    meeting_params[:chapters]
+  end
+
+  def submitted_chapter_ids
+    Array(chapter_ids).reject(&:blank?)
   end
 
   def organiser_ids
     params[:meeting][:organisers]
   end
 
-  def chapter_ids
-    params[:meeting][:chapters]
-  end
-
-  def grant_organiser_access(organiser_ids)
-    organiser_ids.each { |id| Member.find(id).add_role(:organiser, @meeting) }
-  end
-
-  def revoke_organiser_access(organiser_ids)
-    (@meeting.organisers.pluck(:id).map(&:to_s) - organiser_ids).each do |id|
-      Member.find(id).revoke(:organiser, @meeting)
+  def persist_meeting(default_organisers: false)
+    saved = false
+    Meeting.transaction do
+      @meeting.assign_attributes(meeting_attributes)
+      saved = @meeting.save
+      assign_organisers(default_organisers:) if saved
     end
+    saved
   end
 
-  def assign_organisers(organiser_ids)
-    organiser_ids.reject!(&:empty?)
-    grant_organiser_access(organiser_ids)
-    revoke_organiser_access(organiser_ids)
+  def assign_organisers(default_organisers: false)
+    default_ids = default_organisers ? @meeting.default_organisers.pluck(:id) : nil
+    OrganiserAssigner.new(@meeting, organiser_ids, default_ids:).call
   end
 
-  def assign_chapters(chapter_ids)
-    chapter_ids.reject!(&:empty?)
-    @meeting.chapters = chapter_ids.map { |id| Chapter.find(id) }
+  def submitted_eligible_organisers
+    return @meeting.eligible_organisers if chapter_ids.nil?
+
+    @meeting.eligible_organisers_for(Chapter.where(id: submitted_chapter_ids))
+  end
+
+  def render_organiser_selection_error(template)
+    error = OrganiserAssigner.validation_error(@meeting, organiser_ids, eligible: submitted_eligible_organisers)
+    return false unless error
+
+    @meeting.errors.add(:base, error)
+    flash.now[:warning] = @meeting.errors.full_messages
+    render template, status: :unprocessable_content
+    true
   end
 end

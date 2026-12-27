@@ -9,28 +9,47 @@ RSpec.describe 'Delayed job configuration' do # rubocop:disable RSpec/DescribeCl
     end
   end
 
-  describe 'failure reporting' do
-    let(:job) do
-      instance_double(
-        Delayed::Job,
-        id: 42,
-        attempts: 3,
-        last_error: "SIGTERM\n/app/vendor/bundle/...",
-        handler: "--- !ruby/object:InvitationManager {}\nmethod_name: send_event_emails"
-      )
+  describe 'logging' do
+    it 'sends the worker log to Semantic Logger' do
+      expect(Delayed::Worker.logger).to be_a(SemanticLogger::Logger)
+    end
+  end
+
+  describe 'working off the queue' do
+    around do |example|
+      delay_jobs = Delayed::Worker.delay_jobs
+      Delayed::Worker.delay_jobs = true
+      example.run
+    ensure
+      Delayed::Worker.delay_jobs = delay_jobs
     end
 
-    it 'reports permanently failed jobs to Rollbar' do
+    it 'runs a queued job and removes it from the queue' do
+      performed = []
+      stub_const('QueuedJob', Class.new(ApplicationJob) { define_method(:perform) { |arg| performed << arg } })
+      QueuedJob.perform_later('hello')
+
+      expect(performed).to be_empty
+      expect(Delayed::Worker.new.work_off).to eq([1, 0])
+      expect(performed).to eq(['hello'])
+      expect(Delayed::Job.count).to eq(0)
+    end
+
+    it 'warns Rollbar when a job fails permanently' do
       allow(Rollbar).to receive(:warning)
+      stub_const('FailingJob', Class.new(ApplicationJob) { define_method(:perform) { raise 'boom' } })
+      FailingJob.perform_later
+      job = Delayed::Job.last
+      job.update!(attempts: Delayed::Worker.max_attempts - 1)
 
-      Delayed::Worker.lifecycle.run_callbacks(:failure, nil, job) { nil }
-
-      expect(Rollbar).to have_received(:warning).with(
+      expect(Delayed::Worker.new.work_off).to eq([0, 1])
+      expect(job.reload).to be_failed
+      expect(Rollbar).to have_received(:warning).once.with(
         'Delayed job permanently failed',
-        job_id: 42,
+        job_id: job.id,
         attempts: 3,
-        error: 'SIGTERM',
-        handler: '--- !ruby/object:InvitationManager {}'
+        error: 'boom',
+        handler: '--- !ruby/object:ActiveJob::QueueAdapters::DelayedJobAdapter::JobWrapper'
       )
     end
   end

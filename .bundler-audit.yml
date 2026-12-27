@@ -1,0 +1,5 @@
+---
+ignore:
+  # css_parser 3.7.0 fixes this, but ruby-advisory-db lists no patched version yet.
+  # Remove when https://github.com/rubysec/ruby-advisory-db/pull/1403 is merged.
+  - CVE-2026-152881

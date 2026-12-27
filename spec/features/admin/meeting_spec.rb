@@ -35,10 +35,18 @@ RSpec.feature 'Managing meetings' do
 
       expect(page).to have_text('Venue must be set')
     end
+
+    scenario 'has no organiser field before chapters are chosen' do
+      visit new_admin_meeting_path
+
+      expect(page).to have_css('#meeting_chapters')
+      expect(page).to have_no_css('#meeting_organisers')
+    end
   end
 
   context 'when updating an existing meeting' do
     let(:meeting) { Fabricate(:meeting, name: 'August Meeting') }
+    let(:chapter) { Fabricate(:chapter) }
 
     scenario 'renders an error when no chapter has been selected' do
       Fabricate(:meeting, name: 'August Meeting')
@@ -52,6 +60,7 @@ RSpec.feature 'Managing meetings' do
 
     scenario 'successfully', :js do
       permissions = Fabricate(:permission, resource: meeting, name: 'organiser')
+      meeting.chapters = [chapter]
 
       visit edit_admin_meeting_path(meeting)
       fill_in 'Name', with: 'March Meeting'
@@ -65,8 +74,9 @@ RSpec.feature 'Managing meetings' do
     end
 
     scenario 'adding an organiser', :js do
-      meeting = Fabricate(:meeting)
       new_organiser = Fabricate(:member)
+      new_organiser.add_role(:organiser, chapter)
+      meeting.chapters = [chapter]
 
       visit edit_admin_meeting_path(meeting)
       select_from_tom_select(new_organiser.full_name, from: 'meeting_organisers')
@@ -74,6 +84,18 @@ RSpec.feature 'Managing meetings' do
       click_on 'Save'
 
       expect(page).to have_css(%(img[alt="#{new_organiser.full_name}"]))
+    end
+
+    scenario 'removing every organiser clears the roster', :js do
+      member.add_role(:organiser, meeting)
+      meeting.chapters = [chapter]
+
+      visit edit_admin_meeting_path(meeting)
+      remove_from_tom_select(member.full_name, from: 'meeting_organisers')
+
+      click_on 'Save'
+
+      expect(meeting.reload.organisers).to be_empty
     end
   end
 
