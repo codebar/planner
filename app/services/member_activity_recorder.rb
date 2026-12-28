@@ -33,6 +33,7 @@ class MemberActivityRecorder
     invitation.rsvp_override
     invitation.verified
     workshop.created
+    workshop.cancelled
     meeting_invitation.created
     meeting_invitation.updated
     sponsor.admin_contact_subscribe

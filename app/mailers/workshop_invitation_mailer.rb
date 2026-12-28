@@ -63,6 +63,12 @@ class WorkshopInvitationMailer < ApplicationMailer
     reminder_setup(workshop, member, invitation, subject)
   end
 
+  def cancelled(workshop, member, invitation)
+    subject = t('mailer.workshop_invitation.cancelled.subject',
+                date_time: humanize_date(workshop.date_and_time, with_time: true))
+    reminder_setup(workshop, member, invitation, subject)
+  end
+
   private
 
   def reminder_setup(workshop, member, invitation, subject)

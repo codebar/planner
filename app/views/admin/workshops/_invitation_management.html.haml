@@ -12,9 +12,10 @@
             %br
             = link_to 'See all invitations’ statuses', admin_workshop_changes_path(@workshop)
 
-= link_to 'RSVP a member', admin_workshop_rsvp_path(@workshop), class: 'btn btn-primary mb-4'
+- unless @workshop.cancelled?
+  = link_to 'RSVP a member', admin_workshop_rsvp_path(@workshop), class: 'btn btn-primary mb-4'
 
-%p.small.text-muted= t('admin.workshop.invitation_management.removal_promotes_waitlist')
+  %p.small.text-muted= t('admin.workshop.invitation_management.removal_promotes_waitlist')
 
 - feedback = local_assigns[:feedback]
 - if feedback && feedback[:message].present?

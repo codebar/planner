@@ -10,11 +10,11 @@ class InvitationsController < ApplicationController
   before_action :set_invitation, only: %i[show attend reject]
 
   def index
-    @upcoming_workshop = Workshop.next
+    @upcoming_workshop = Workshop.not_cancelled.upcoming.first
 
     upcoming_invitations = WorkshopInvitation.where(member: current_user)
                                              .joins(:workshop)
-                                             .merge(Workshop.upcoming)
+                                             .merge(Workshop.not_cancelled.upcoming)
                                              .includes(workshop: :chapter)
     @upcoming_invitations = InvitationPresenter.decorate_collection(upcoming_invitations)
 

@@ -22,6 +22,7 @@
 //= require invitations
 //= require admin/invitation_note
 //= require admin/working_groups
+//= require admin/workshop_cancellation
 //= require rsvp-close-time
 //= require dietary-restrictions
 //= require cocoon

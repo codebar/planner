@@ -3,7 +3,11 @@
   = link_to edit_admin_workshop_path(@workshop), class: 'btn btn-primary py-3 rounded-0' do
     %i.fas.fa-pencil-alt
     %label.text-white Edit
-  - if !@workshop.date_and_time.future?
+  - if @workshop.cancelled?
+    = link_to '#', class: 'btn btn-primary py-3 disabled', title: t('admin.workshop.cancelled_cannot_invite') do
+      %i.fas.fa-paper-plane
+      %label.text-white Invite
+  - elsif !@workshop.date_and_time.future?
     = link_to '#', class: 'btn btn-primary py-3 disabled', title: t('messages.already_taken_place') do
       %i.fas.fa-paper-plane
       %label.text-white Invite
@@ -35,14 +39,41 @@
     %label.text-white Destroy
 
 .container.py-4.py-lg-5
+  - if @workshop.cancelled?
+    .alert.alert-danger.mb-4{ role: 'alert', data: { test: 'admin-workshop-cancelled-banner' } }
+      %h4.alert-heading.mb-2
+        %i.fas.fa-ban.me-2{ aria: { hidden: 'true' } }
+        = t('admin.workshop.cancel.banner_title')
+      %p.mb-1
+        - if @workshop.cancelled_by.present?
+          = t('admin.workshop.cancel.banner_meta_with_actor',
+              actor: @workshop.cancelled_by.full_name,
+              timestamp: l(@workshop.cancelled_at.in_time_zone(@workshop.time_zone), format: :short).strip)
+        - else
+          = t('admin.workshop.cancel.banner_meta',
+              timestamp: l(@workshop.cancelled_at.in_time_zone(@workshop.time_zone), format: :short).strip)
+      - if @workshop.cancellation_reason.present?
+        %p.mb-2
+          %strong= t('admin.workshop.cancel.banner_reason_label')
+          = @workshop.cancellation_reason
+      %p.small.mb-0= t('admin.workshop.cancel.banner_effects')
+
   .row
     .col
-      %h2
-        = @workshop.to_s
-        = link_to [:admin, @workshop.chapter] do
-          %small=@workshop.chapter.name
-      %h3
-        %small #{humanize_date(@workshop.date_and_time, @workshop.ends_at, with_time: true)}
+      .d-flex.flex-wrap.justify-content-between.align-items-start.gap-3
+        %div
+          %h2
+            = @workshop.to_s
+            = link_to [:admin, @workshop.chapter] do
+              %small=@workshop.chapter.name
+            - if @workshop.cancelled?
+              %span.badge.bg-danger.ms-2 Cancelled
+          %h3
+            %small #{humanize_date(@workshop.date_and_time, @workshop.ends_at, with_time: true)}
+        - if @workshop.cancellable? && @cancellation_summary
+          %button.btn.btn-danger.btn-lg{ type: 'button', data: { bs_toggle: 'modal', bs_target: '#cancel-workshop-modal', test: 'cancel-workshop-button' } }
+            %i.fas.fa-ban.me-2{ aria: { hidden: 'true' } }
+            = t('admin.workshop.cancel.button')
       - if @workshop.rsvp_opens_at
         %div.mb-2
           - if @workshop.open_for_rsvp?
@@ -127,3 +158,6 @@
                   %span.badge.bg-success= "#{log.success_count} sent"
                   - if log.failure_count.positive?
                     %span.badge.bg-danger= "#{log.failure_count} failed"
+
+- if @workshop.cancellable? && @cancellation_summary
+  = render partial: 'cancel_modal', locals: { workshop: @workshop, summary: @cancellation_summary }

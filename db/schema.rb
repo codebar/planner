@@ -410,6 +410,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_220000) do
     t.index ["member_id"], name: "index_members_roles_on_member_id"
   end
 
+  create_table "pairing_invitations", force: :cascade do |t|
+    t.bigint "pairing_id", null: false
+    t.bigint "invitation_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invitation_id"], name: "index_pairing_invitations_on_invitation_id", unique: true
+    t.index ["pairing_id"], name: "index_pairing_invitations_on_pairing_id"
+  end
+
+  create_table "pairings", force: :cascade do |t|
+    t.bigint "event_id", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["event_id", "position"], name: "index_pairings_on_event_id_and_position"
+    t.index ["event_id"], name: "index_pairings_on_event_id"
+  end
+
   create_table "permissions", id: :serial, force: :cascade do |t|
     t.datetime "created_at", precision: nil
     t.string "name"
@@ -592,7 +610,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_220000) do
     t.string "check_in_code"
     t.integer "coach_spaces", default: 0
     t.datetime "created_at", precision: nil
-    t.integer "created_by_id"
     t.datetime "date_and_time", precision: nil
     t.text "description"
     t.datetime "ends_at", precision: nil
@@ -605,6 +622,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_220000) do
     t.string "title"
     t.datetime "updated_at", precision: nil
     t.boolean "virtual", default: false
+    t.integer "created_by_id"
+    t.datetime "cancelled_at"
+    t.integer "cancelled_by_id"
+    t.text "cancellation_reason"
+    t.index ["cancelled_at"], name: "index_workshops_on_cancelled_at"
+    t.index ["cancelled_by_id"], name: "index_workshops_on_cancelled_by_id"
     t.index ["chapter_id"], name: "index_workshops_on_chapter_id"
     t.index ["check_in_code"], name: "index_workshops_on_check_in_code", unique: true
     t.index ["created_by_id"], name: "index_workshops_on_created_by_id"
@@ -615,8 +638,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_220000) do
   add_foreign_key "invitation_log_entries", "invitation_logs"
   add_foreign_key "invitation_logs", "members", column: "initiator_id"
   add_foreign_key "member_email_deliveries", "members"
+  add_foreign_key "pairing_invitations", "pairings"
   add_foreign_key "workshop_invitation_working_groups", "workshop_invitations"
   add_foreign_key "workshop_invitation_working_groups", "workshop_working_groups"
   add_foreign_key "workshop_working_groups", "workshops"
+  add_foreign_key "workshops", "members", column: "cancelled_by_id", on_delete: :nullify
   add_foreign_key "workshops", "members", column: "created_by_id", on_delete: :nullify
 end

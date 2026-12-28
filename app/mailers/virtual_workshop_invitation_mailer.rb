@@ -50,6 +50,14 @@ class VirtualWorkshopInvitationMailer < ApplicationMailer
     mail_to_member(member, subject, @workshop.chapter.email, &:html)
   end
 
+  def cancelled(workshop, member, invitation)
+    setup(workshop, invitation, member)
+    subject = t('mailer.workshop_invitation.virtual.cancelled.subject',
+                date_time: humanize_date(workshop.date_and_time, with_time: true))
+
+    mail_to_member(member, subject, @workshop.chapter.email, &:html)
+  end
+
   private
 
   def setup(workshop, invitation, member)

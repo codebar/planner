@@ -13,6 +13,8 @@
           %li.border-bottom.border-dark.pb-2.mb-3
             = link_to admin_workshop_path(workshop) do
               %strong= workshop.chapter.name
+              - if workshop.cancelled?
+                %span.badge.bg-danger.ms-1 Cancelled
               %br
               = humanize_date(workshop.date_and_time, with_time: true)
     .col-12.col-md-4.d-flex.flex-column

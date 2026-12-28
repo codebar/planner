@@ -25,7 +25,9 @@
                 - workshop.sponsors.each do |sponsor|
                   = link_to sponsor.name, sponsor.website
               %td
-                - if workshop.date_and_time.future?
+                - if workshop.cancelled?
+                  %span.badge.bg-danger Cancelled
+                - elsif workshop.date_and_time.future?
                   %span.badge.bg-primary Upcoming
 
       = render partial: 'shared/pagination', locals: { pagy: @pagy, model: 'workshop' }

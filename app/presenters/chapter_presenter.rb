@@ -1,6 +1,6 @@
 class ChapterPresenter < BasePresenter
   def upcoming_workshops
-    model.workshops_upcoming
+    model.workshops_upcoming.not_cancelled
   end
 
   def organisers

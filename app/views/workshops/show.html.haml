@@ -9,8 +9,15 @@
         = t('workshops.title', host: @workshop.host.name)
         %br
         %small #{humanize_date(@workshop.date_and_time, @workshop.ends_at, with_time: true)} #{@workshop.distance_of_time}
-      - if @workshop.date_and_time.past?
+      - if @workshop.cancelled?
+        %span.badge.bg-danger= t('workshops.cancelled.badge')
+      - elsif @workshop.date_and_time.past?
         %span.badge.bg-danger= t('messages.already_taken_place')
+
+  - if @workshop.cancelled?
+    .row
+      .col.col-md-9
+        = render partial: 'workshops/cancelled_banner', locals: { workshop: @workshop }
 
   .row.mt-3
     .col.col-md-9
@@ -20,7 +27,7 @@
         - cache [@workshop, I18n.locale, :workshop_description, :v1] do
           %p
             = sanitize(@workshop.description)
-      = render 'actions' unless current_user&.banned?
+      = render 'actions' unless current_user&.banned? || @workshop.cancelled?
 
 - cache [@workshop, @workshop.host, @workshop.address, I18n.locale, :workshop_venue, :v1] do
   .py-4.py-lg-5.bg-light

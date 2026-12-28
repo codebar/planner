@@ -1,0 +1,41 @@
+= render partial: 'shared_mailers/header', locals: { title: 'Virtual Workshop Cancelled' }
+%body{ bgcolor: '#FFFFFF' }
+
+  = render partial: 'shared_mailers/body_header', locals: { title: 'Virtual Workshop Cancelled' }
+
+  %table.body-wrap
+    %tr
+      %td
+      %td.container{ bgcolor: '#FFFFFF' }
+
+        .content
+          %table
+            %tr
+              %td
+                %h3 Hi #{@member.name},
+                %p.lead
+                  We are sorry to let you know that the #{@workshop.chapter.name} virtual workshop on
+                  %strong= humanize_date(@workshop.date_and_time, @workshop.ends_at, with_time: true)
+                  has been cancelled.
+                - if @workshop.cancellation_reason.present?
+                  %p
+                    %strong Message from the organisers:
+                    %br
+                    = @workshop.cancellation_reason
+                %p
+                  You do not need to take any action — your spot has been closed and this will not count against our attendance policy.
+                %p
+                  If you have any questions, please reply to this email or contact the chapter organisers at #{mail_to(@workshop.chapter.email)}.
+
+        .content
+          %table{ bgcolor: '#FFFFFF' }
+            %tr
+              %td
+                %p We hope to see you at a future codebar workshop soon!
+                = link_to 'Browse upcoming events', upcoming_events_url, class: 'btn'
+
+        .content
+          = render partial: 'shared_mailers/social', locals: { workshop: @workshop }
+      %td
+
+  = render partial: 'shared_mailers/footer'

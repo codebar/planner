@@ -26,10 +26,8 @@ class WorkshopsController < ApplicationController
 
   def rsvp
     unless @workshop.available_for_rsvp?
-      return redirect_back(
-        fallback_location: root_path,
-        notice: t('workshops.registration_not_open')
-      )
+      notice = @workshop.cancelled? ? t('workshops.cancelled.rsvp_closed') : t('workshops.registration_not_open')
+      return redirect_back(fallback_location: root_path, notice:)
     end
 
     if role_params.nil?

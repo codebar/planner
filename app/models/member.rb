@@ -163,6 +163,7 @@ class Member < ApplicationRecord
 
   def multiple_no_shows?
     last_six_month_rsvps = workshop_invitations.taken_place.last_six_months.accepted
+                                               .where(workshops: { cancelled_at: nil })
     (last_six_month_rsvps.length - last_six_month_rsvps.attended.length) > 3
   end
 
@@ -201,6 +202,7 @@ class Member < ApplicationRecord
   def invitations_on(date)
     workshop_invitations
       .joins(:workshop)
+      .where(workshops: { cancelled_at: nil })
       .where('workshops.date_and_time BETWEEN ? AND ?', date.beginning_of_day, date.end_of_day)
       .where(attending: true)
   end
